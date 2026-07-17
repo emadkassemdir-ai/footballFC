@@ -47,6 +47,12 @@ nothing is sent anywhere, and stats live in your browser's localStorage.
 ## Game modes
 
 - **Kick Off** — quick match, any nation vs any nation.
+- **Dream Squad** — Ultimate-Team-style card mode: open Bronze/Silver/Gold packs
+  with coins or gems, pull player cards up to rare **Icons** (88–96 OVR), and an
+  auto-built best XI (out-of-position cards take a rating penalty) that you take
+  into real matches in a custom purple kit. Everything is procedurally generated —
+  the pack/card *mechanics* are the genre standard; no real player likenesses,
+  names, or EA assets are used.
 - **World Cup** — pick your home country and lead it through a full 32-team
   tournament: seeded group-stage draw, 3 group matches, then R16 → QF → SF → Final.
   Every other fixture is simulated from team ratings; drawn knockout ties go to
@@ -105,9 +111,18 @@ per player.
 |--------|------|
 | Move | WASD / Arrow keys |
 | Pass | Z or K |
+| Lob / cross | C |
+| Knock-on sprint burst | E |
 | Shoot / Tackle | Space or X |
 | Sprint | Shift |
 | Pause | P |
+
+## Broadcast presentation
+
+Matches come with the full TV package: a looping crowd-ambience bed that erupts
+on goals, a commentary ticker, lower-third goal graphics with scorer and minute,
+slow-motion **instant replays** of every goal from a pitchside camera (skippable
+with shoot/pass), and post-match **player ratings** with a Man of the Match.
 
 You always control the highlighted player (green ring); control switches
 automatically to the player nearest the ball.
@@ -115,15 +130,16 @@ automatically to the player nearest the ball.
 ## Project layout
 
 ```
-index.html      UI screens (hub, nation select, match-up, World Cup, quests,
-                store, HUD, full time) and styles
-js/data.js      All 211 nations + procedural squad generation
-js/economy.js   Coins & gems, quests, store, demo IAP/ads, screen navigation
-js/auth.js      Login with Google (GIS) + guest profiles + career stats
-js/worldcup.js  32-team World Cup: seeded draw, groups, knockout, simulation
-js/game.js      Three.js match engine: rendering, physics, AI, penalties,
-                confetti, input, audio
-lib/three.min.js  Three.js r160 (vendored, so the game works offline)
+index.html       UI screens (hub, nation select, match-up, World Cup, Dream
+                 Squad, quests, store, HUD, full time) and styles
+js/data.js       All 211 nations + procedural squad generation
+js/economy.js    Coins & gems, quests, store, demo IAP/ads, screen navigation
+js/auth.js       Login with Google (GIS) + guest profiles + career stats
+js/dreamsquad.js Dream Squad: card packs, rarities, collection, best-XI builder
+js/worldcup.js   32-team World Cup: seeded draw, groups, knockout, simulation
+js/game.js       Three.js match engine: rendering, physics, AI, penalties,
+                 replays, commentary, ratings, confetti, input, audio
+lib/three.min.js Three.js r160 (vendored, so the game works offline)
 ```
 
 Squads are fictional — names are generated deterministically per country from

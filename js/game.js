@@ -19,7 +19,30 @@ const AudioFX = (() => {
   function kick(power){ if (!ensure()) return; const t = ctx.currentTime; const buf = ctx.createBuffer(1, 2205, 44100); const d = buf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / d.length); const src = ctx.createBufferSource(); src.buffer = buf; const f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 300 + power * 14; src.connect(f); env(f, t, 0.002, 0.09, Math.min(0.5, 0.12 + power / 90)); src.start(t); }
   function whistle(long){ if (!ensure()) return; const t = ctx.currentTime; const n = long ? 3 : 1; for (let i = 0; i < n; i++){ const o = ctx.createOscillator(); o.type = 'square'; o.frequency.value = 2350; const o2 = ctx.createOscillator(); o2.type = 'sine'; o2.frequency.value = 38; const g2 = ctx.createGain(); g2.gain.value = 900; o2.connect(g2); g2.connect(o.frequency); const t0 = t + i * 0.28; env(o, t0, 0.01, long && i === n - 1 ? 0.7 : 0.16, 0.12); o.start(t0); o.stop(t0 + 1.1); o2.start(t0); o2.stop(t0 + 1.1); } }
   function cheer(){ if (!ensure()) return; const t = ctx.currentTime; const len = 44100 * 2; const buf = ctx.createBuffer(1, len, 44100); const d = buf.getChannelData(0); for (let i = 0; i < len; i++){ const p = i / len; d[i] = (Math.random() * 2 - 1) * Math.sin(p * Math.PI) * (0.6 + 0.4 * Math.sin(p * 40)); } const src = ctx.createBufferSource(); src.buffer = buf; const f = ctx.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 1000; f.Q.value = 0.5; src.connect(f); env(f, t, 0.08, 1.9, 0.3); src.start(t); }
-  return { ensure, kick, whistle, cheer };
+  /* looping stadium crowd ambience */
+  let crowdSrc = null, crowdG = null;
+  function crowd(){
+    if (!ensure() || crowdSrc) return;
+    const len = 44100 * 2, buf = ctx.createBuffer(1, len, 44100);
+    const d = buf.getChannelData(0);
+    let last = 0;
+    for (let i = 0; i < len; i++){ last = last * 0.97 + (Math.random() * 2 - 1) * 0.03; d[i] = last * 8; }
+    crowdSrc = ctx.createBufferSource(); crowdSrc.buffer = buf; crowdSrc.loop = true;
+    const f = ctx.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 700; f.Q.value = 0.4;
+    crowdG = ctx.createGain(); crowdG.gain.value = 0.05;
+    crowdSrc.connect(f); f.connect(crowdG); crowdG.connect(ctx.destination);
+    crowdSrc.start();
+  }
+  function crowdSwell(){
+    if (!crowdG) return;
+    const t = ctx.currentTime;
+    crowdG.gain.cancelScheduledValues(t);
+    crowdG.gain.setValueAtTime(crowdG.gain.value, t);
+    crowdG.gain.linearRampToValueAtTime(0.25, t + 0.3);
+    crowdG.gain.linearRampToValueAtTime(0.05, t + 2.8);
+  }
+  function crowdStop(){ if (crowdSrc){ try { crowdSrc.stop(); } catch (e) {} crowdSrc = null; crowdG = null; } }
+  return { ensure, kick, whistle, cheer, crowd, crowdSwell, crowdStop };
 })();
 
 /* ================= UI: nation select ================= */
@@ -47,7 +70,8 @@ window.enterMode = function(mode){
   pickStage = 0; selHome = null; selAway = null;
   ui.pickLabel.textContent =
     mode === 'wc' ? '🏆 SELECT YOUR HOME NATION FOR THE WORLD CUP' :
-    mode === 'pens' ? '🥅 PENALTIES — SELECT YOUR NATION' : 'SELECT YOUR NATION';
+    mode === 'pens' ? '🥅 PENALTIES — SELECT YOUR NATION' :
+    mode === 'dreamOpp' ? '🃏 DREAM SQUAD — SELECT YOUR OPPONENT' : 'SELECT YOUR NATION';
   ui.search.value = '';
   renderGrid();
   showScreen('menu');
@@ -86,6 +110,12 @@ function pickCountry(c){
     showScreen('wcScreen');
     return;
   }
+  if (AppMode === 'dreamOpp'){
+    selHome = DreamSquad.teamObject();
+    selAway = c;
+    showMatchup({ mode: 'dream' });
+    return;
+  }
   if (pickStage === 0){
     selHome = c; pickStage = 1;
     ui.pickLabel.textContent = `YOU: ${c.flag} ${c.name} — NOW SELECT YOUR OPPONENT`;
@@ -98,7 +128,7 @@ function pickCountry(c){
 }
 
 function squadHTML(country){
-  const squad = generateSquad(country);
+  const squad = country.customSquad || generateSquad(country);
   const rows = squad.filter(p => p.starter).map(p =>
     `<div class="srow"><span class="pos">${p.role}</span><span class="pn">${p.number}. ${p.name}</span>` +
     `<span class="po ${ratingClass(p.ovr)}">${p.ovr}</span></div>`).join('');
@@ -335,7 +365,7 @@ const FORM_OFFSETS = [
 
 const Input = {
   keys: {}, joy: { x: 0, z: 0, active: false },
-  passHit: false, shootHit: false,
+  passHit: false, shootHit: false, lobHit: false, knockHit: false,
   dir(){
     let x = 0, z = 0;
     if (this.keys.KeyW || this.keys.ArrowUp) z -= 1;
@@ -355,6 +385,8 @@ window.addEventListener('keydown', (e) => {
   if (!world || world.state === 'MENU') return;
   if (e.code === 'KeyZ' || e.code === 'KeyK') Input.passHit = true;
   if (e.code === 'Space' || e.code === 'KeyX') Input.shootHit = true;
+  if (e.code === 'KeyC') Input.lobHit = true;
+  if (e.code === 'KeyE') Input.knockHit = true;
   if (e.code === 'KeyP') togglePause();
 });
 window.addEventListener('keyup', (e) => { Input.keys[e.code] = false; });
@@ -399,7 +431,7 @@ function togglePause(){
   if (!world || (world.state !== 'PLAY' && world.state !== 'PAUSED')) return;
   world.state = world.state === 'PAUSED' ? 'PLAY' : 'PAUSED';
   ui.hint.textContent = world.state === 'PAUSED' ? '⏸ PAUSED — press P to resume' :
-    'MOVE: WASD / Arrows • PASS: Z or K • SHOOT: Space or X • SPRINT: Shift • PAUSE: P';
+    'MOVE: WASD • PASS: Z • LOB: C • SHOOT: Space • KNOCK-ON: E • SPRINT: Shift • PAUSE: P';
   ui.hint.style.opacity = 1;
   if (world.state === 'PLAY') scheduleHintFade();
 }
@@ -423,6 +455,8 @@ class Player {
     this.skill = data.skill;
     this.stealCooldown = 0;
     this.decideCooldown = 0;
+    this.stG = 0; this.stT = 0; this.stS = 0; this.stP = 0;   // match stats
+    this.burst = 0; this.matchRating = 0;
     this.animT = Math.random() * 10;
     scene.add(this.mesh);
   }
@@ -541,11 +575,12 @@ function buildWorld(homeC, awayC){
     goalScorer: null, kickoffTeam: 1,
     camPos: new THREE.Vector3(0, 34, 50), camLook: new THREE.Vector3(0, 0, 0),
     confetti: [], pens: null, boosts: {},
+    replayBuf: [], replayAcc: 0, replaySnap: null, replayIdx: 0,
   };
 
   for (let ti = 0; ti < 2; ti++){
     const country = ti === 0 ? homeC : awayC;
-    const squad = generateSquad(country).filter(p => p.starter);
+    const squad = (country.customSquad || generateSquad(country)).filter(p => p.starter);
     const team = {
       index: ti, country, squad, attackDir: ti === 0 ? 1 : -1,
       isUser: ti === 0, score: 0, players: [],
@@ -673,7 +708,37 @@ function updateMatch(w, dt){
     if (w.goalScorer) w.goalScorer.moveToward(w.goalScorer.pos.x, w.goalScorer.pos.z > 0 ? HALF_W + 4 : -HALF_W - 4, 7, dt);
     if (w.stateT <= 0){
       ui.banner.classList.remove('show');
+      if (w.replaySnap && w.replaySnap.length > 25){
+        w.state = 'REPLAY';
+        w.replayIdx = 0;
+        b.owner = null;
+        $('replayTag').classList.remove('hidden');
+        $('ticker').classList.remove('show');
+      } else setupKickoff(w, w.kickoffTeam);
+    }
+    return;
+  }
+  if (w.state === 'REPLAY'){
+    const snap = w.replaySnap;
+    w.replayIdx += dt * 11;                 // ~0.55x speed of the 20 Hz recording
+    const skip = Input.shootHit || Input.passHit;
+    Input.shootHit = Input.passHit = false;
+    const fi = Math.floor(w.replayIdx);
+    if (skip || fi >= snap.length){
+      $('replayTag').classList.add('hidden');
+      w.replaySnap = null;
       setupKickoff(w, w.kickoffTeam);
+      return;
+    }
+    const f = snap[fi];
+    b.pos.set(f.b[0], f.b[1], f.b[2]);
+    const ps = allPlayers(w);
+    for (let k = 0; k < ps.length; k++){
+      const p = ps[k];
+      const px = f.p[k * 3], pz = f.p[k * 3 + 1];
+      p.vel.set((px - p.pos.x) / 0.09, 0, (pz - p.pos.z) / 0.09);
+      p.pos.x = px; p.pos.z = pz; p.facing = f.p[k * 3 + 2];
+      p.animate(dt);
     }
     return;
   }
@@ -705,7 +770,8 @@ function updateMatch(w, dt){
 
   /* consume action buttons */
   const passHit = Input.passHit, shootHit = Input.shootHit;
-  Input.passHit = Input.shootHit = false;
+  const lobHit = Input.lobHit, knockHit = Input.knockHit;
+  Input.passHit = Input.shootHit = Input.lobHit = Input.knockHit = false;
 
   /* update every player */
   for (const team of w.teams){
@@ -715,7 +781,7 @@ function updateMatch(w, dt){
       p.decideCooldown = Math.max(0, p.decideCooldown - dt);
 
       if (p === w.controlled && team.isUser){
-        updateUserPlayer(w, p, dt, passHit, shootHit);
+        updateUserPlayer(w, p, dt, passHit, shootHit, lobHit, knockHit);
       } else if (p.isGK){
         updateGoalkeeper(w, p, dt);
       } else {
@@ -734,14 +800,28 @@ function updateMatch(w, dt){
 
   /* out of bounds / goals */
   checkBoundaries(w);
+
+  /* record frames for the instant replay */
+  w.replayAcc += dt;
+  if (w.replayAcc >= 0.05){
+    w.replayAcc = 0;
+    const ps = allPlayers(w);
+    const arr = new Array(ps.length * 3);
+    for (let k = 0; k < ps.length; k++){
+      arr[k * 3] = ps[k].pos.x; arr[k * 3 + 1] = ps[k].pos.z; arr[k * 3 + 2] = ps[k].facing;
+    }
+    w.replayBuf.push({ b: [b.pos.x, b.pos.y, b.pos.z], p: arr });
+    if (w.replayBuf.length > 130) w.replayBuf.shift();
+  }
 }
 
 /* ---- user control ---- */
-function updateUserPlayer(w, p, dt, passHit, shootHit){
+function updateUserPlayer(w, p, dt, passHit, shootHit, lobHit, knockHit){
   const b = w.ball;
   const dir = Input.dir();
   const sprint = Input.sprint();
-  const speed = p.maxSpeed * (sprint ? 1.18 : 0.92) * (b.owner === p ? 0.94 : 1);
+  const speed = p.maxSpeed * (sprint ? 1.18 : 0.92) * (b.owner === p ? 0.94 : 1)
+    * (w.time < p.burst ? 1.28 : 1);
 
   if (dir){
     p.vel.set(dir.x * speed * dir.mag, 0, dir.z * speed * dir.mag);
@@ -757,6 +837,8 @@ function updateUserPlayer(w, p, dt, passHit, shootHit){
       const spread = (Math.random() * 2 - 1) * (1.3 - p.skill / 99) * (w.boosts.precision ? 0.35 : 1);
       kickBall(w, p, p.team.attackDir * HALF_L - p.pos.x, gz + spread * 4 - p.pos.z, 27 + p.skill * 0.1, 4.5 + Math.random() * 3);
       w.stats[p.team.index].shots++;
+      p.stS++;
+      showTicker('shot');
       return;
     }
     if (passHit){
@@ -766,8 +848,32 @@ function updateUserPlayer(w, p, dt, passHit, shootHit){
         const lead = 0.25 * d / 18;
         const tx = mate.pos.x + mate.vel.x * lead + p.team.attackDir * 1.5;
         const tz = mate.pos.z + mate.vel.z * lead;
+        p.stP++;
         kickBall(w, p, tx - p.pos.x, tz - p.pos.z, Math.min(30, 13 + d * 0.6), d > 24 ? 4 : 1.2);
       }
+      return;
+    }
+    if (lobHit){
+      // lofted through-ball / cross to the most advanced teammate
+      let best = null, bx = -1e9;
+      for (const mate of p.team.players){
+        if (mate === p || mate.isGK) continue;
+        const adv = mate.pos.x * p.team.attackDir;
+        if (adv > bx){ bx = adv; best = mate; }
+      }
+      if (best){
+        const d = dist2D(p.pos, best.pos);
+        p.stP++;
+        kickBall(w, p, best.pos.x - p.pos.x + p.team.attackDir * 3, best.pos.z - p.pos.z,
+          Math.min(32, 15 + d * 0.55), 8.5);
+      }
+      return;
+    }
+    if (knockHit){
+      // knock-on: push the ball ahead and burst after it
+      const fx = Math.sin(p.facing), fz = Math.cos(p.facing);
+      kickBall(w, p, fx, fz, 15, 0.8);
+      p.burst = w.time + 1.2;
       return;
     }
   } else {
@@ -857,6 +963,8 @@ function aiCarrier(w, p, opp, dt, aiSpeed){
       const spread = (Math.random() * 2 - 1) * (1.5 - p.skill / 99) * 5;
       kickBall(w, p, goalX - p.pos.x, spread - p.pos.z * 0.35, 27 + p.skill * 0.09, 4 + Math.random() * 3);
       w.stats[team.index].shots++;
+      p.stS++;
+      showTicker('shot');
       return;
     }
     // pressured? pass
@@ -864,6 +972,7 @@ function aiCarrier(w, p, opp, dt, aiSpeed){
       const mate = choosePassTarget(w, p, { x: team.attackDir, z: 0 });
       if (mate){
         const d = dist2D(p.pos, mate.pos);
+        p.stP++;
         kickBall(w, p, mate.pos.x - p.pos.x + team.attackDir * 2, mate.pos.z - p.pos.z, Math.min(30, 13 + d * 0.6), d > 24 ? 4 : 1.2);
         return;
       }
@@ -927,6 +1036,8 @@ function resolveBallContests(w, dt){
         const chance = 0.30 + (d.skill - owner.skill) / 220 + (lunge ? 0.3 : 0);
         if (Math.random() < chance){
           // ball pops loose toward the defender's side
+          d.stT++;
+          if (Math.random() < 0.4) showTicker('tackle');
           b.owner = null;
           b.lastTouchTeam = d.team.index;
           const ang = Math.random() * Math.PI * 2;
@@ -944,6 +1055,7 @@ function resolveBallContests(w, dt){
           if (p === b.noPickup && w.time < b.noPickupUntil) continue;
           const catchRange = p.isGK ? 1.7 : 1.05;
           if (dist2D(p.pos, b.pos) < catchRange && (speed < 16 || p.isGK)){
+            if (p.isGK && speed > 13) showTicker('save');
             giveBall(w, p);
             return;
           }
@@ -1032,6 +1144,35 @@ function checkBoundaries(w){
   }
 }
 
+/* ---- broadcast: commentary ticker & lower third ---- */
+const COMM = {
+  shot: ['What a strike attempt!', 'He lets fly from distance!', 'Goes for glory here!', 'Unleashes one — can it dip?!'],
+  goal: ['GET IN! An absolute rocket!', 'The net bulges — scenes!', 'Clinical. Simply clinical.', 'The stadium erupts!', 'They\'ll be replaying that one for years!'],
+  save: ['Brilliant hands from the keeper!', 'What a stop that is!', 'Denied! Superb goalkeeping!'],
+  tackle: ['Crunching challenge wins it back!', 'Beautifully timed tackle!', 'Dispossessed — clean as you like!'],
+};
+let tickerCd = 0, tickerTimer = null;
+function showTicker(kind){
+  const now = Date.now();
+  if (now < tickerCd) return;
+  tickerCd = now + 4500;
+  const lines = COMM[kind];
+  const el = $('ticker');
+  el.textContent = '🎙️ ' + lines[(Math.random() * lines.length) | 0];
+  el.classList.add('show');
+  clearTimeout(tickerTimer);
+  tickerTimer = setTimeout(() => el.classList.remove('show'), 3600);
+}
+let ltTimer = null;
+function showLowerThird(html){
+  const el = $('lowerThird');
+  el.innerHTML = html;
+  el.classList.add('show');
+  clearTimeout(ltTimer);
+  ltTimer = setTimeout(() => el.classList.remove('show'), 4800);
+}
+function allPlayers(w){ return w.teams[0].players.concat(w.teams[1].players); }
+
 let toastTimer = null;
 function showToast(msg){
   ui.hint.textContent = msg;
@@ -1047,6 +1188,14 @@ function scoreGoal(w, scoringTeamIdx){
   const scorer = w.ball.lastTouchTeam === scoringTeamIdx
     ? nearestPlayer(team.players, w.ball.pos, false).player : null;
   w.goalScorer = scorer;
+  if (scorer) scorer.stG++;
+  const minute = Math.min(90, Math.floor(w.time / w.matchLen * 90));
+  showLowerThird(`⚽ ${minute}' GOAL — <b>${scorer ? scorer.data.name : 'Own goal'}</b> ` +
+    `<span style="color:#ffd75e">${team.country.code3}</span> &nbsp; ${w.teams[0].score}-${w.teams[1].score}`);
+  showTicker('goal');
+  AudioFX.crowdSwell();
+  w.replaySnap = w.replayBuf.slice(-110);
+  w.replayBuf = [];
   ui.bannerMain.textContent = w.ball.lastTouchTeam !== scoringTeamIdx ? 'OWN GOAL!' : 'GOAL!';
   ui.bannerSub.textContent = (scorer ? scorer.data.name + ' — ' : '') + team.country.flag + ' ' + team.country.name;
   ui.banner.classList.add('show');
@@ -1311,17 +1460,30 @@ function endMatch(w, pens){
   Economy.addCoins(coins);
   $('endRewards').textContent = `MATCH REWARD: +${coins} 🪙`;
 
-  /* stats + career */
+  /* stats + career + match ratings */
   if (mode === 'pens'){
     ui.endStats.innerHTML = `${h.country.name} vs ${a.country.name} — penalty shootout`;
   } else {
     const totPoss = w.stats[0].poss + w.stats[1].poss || 1;
     const career = Auth.recordResult(h.score, a.score);
     const p = Auth.current();
+    let motm = null;
+    for (const team of w.teams){
+      const won = team.score > w.teams[1 - team.index].score;
+      const lost = team.score < w.teams[1 - team.index].score;
+      for (const pl of team.players){
+        pl.matchRating = Math.max(4, Math.min(10,
+          6.1 + pl.stG * 1.4 + pl.stT * 0.35 + pl.stP * 0.05 + pl.stS * 0.15 + (won ? 0.4 : lost ? -0.4 : 0)));
+        if (!motm || pl.matchRating > motm.matchRating) motm = pl;
+      }
+    }
+    const top3 = [...w.teams[0].players].sort((x, y) => y.matchRating - x.matchRating).slice(0, 3);
     ui.endStats.innerHTML =
       `${h.country.name} vs ${a.country.name}<br>` +
       `Possession: ${Math.round(w.stats[0].poss / totPoss * 100)}% — ${Math.round(w.stats[1].poss / totPoss * 100)}%<br>` +
       `Shots: ${w.stats[0].shots} — ${w.stats[1].shots}<br>` +
+      `⭐ Man of the Match: <b>${motm.data.name}</b> (${motm.team.country.code3}) ${motm.matchRating.toFixed(1)}<br>` +
+      `Your top players: ${top3.map(x => `${x.data.name} ${x.matchRating.toFixed(1)}`).join(' • ')}<br>` +
       `<span style="color:#ffd75e">${p ? p.name : 'Player'} career: ` +
       `P${career.played} W${career.w} D${career.d} L${career.l} • Goals ${career.gf}-${career.ga}</span>`;
   }
@@ -1339,11 +1501,20 @@ function endMatch(w, pens){
   }
   ui.hud.classList.add('hidden');
   $('pensBoard').classList.add('hidden');
+  AudioFX.crowdStop();
   showScreen('endScreen');
 }
 
 /* ---- camera & minimap ---- */
 function updateCamera(w, dt){
+  if (w.state === 'REPLAY'){
+    const rb = w.ball.pos;
+    w.camPos.lerp(new THREE.Vector3(rb.x * 0.9, 3.4, rb.z + 13), Math.min(1, dt * 4));
+    w.camLook.lerp(new THREE.Vector3(rb.x, 1, rb.z), Math.min(1, dt * 6));
+    camera.position.copy(w.camPos);
+    camera.lookAt(w.camLook);
+    return;
+  }
   if (w.state === 'PENS'){
     w.camPos.lerp(new THREE.Vector3(SPOT_X - 13, 5.2, 2.5), Math.min(1, dt * 2.6));
     w.camLook.lerp(new THREE.Vector3(HALF_L, 1.4, 0), Math.min(1, dt * 3.4));
@@ -1410,6 +1581,7 @@ function startMatch(homeC, awayC, ctx){
   if (!document.body.classList.contains('touch')) scheduleHintFade();
   else ui.hint.textContent = 'DRAG LEFT SIDE TO MOVE • TAP PASS / SHOOT';
 
+  AudioFX.crowd();
   if (matchContext.mode === 'pens'){
     startShootout(world, (winnerIdx, scores) => endMatch(world, { winnerIdx, scores }));
   } else {

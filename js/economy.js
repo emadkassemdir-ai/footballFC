@@ -16,8 +16,8 @@
 'use strict';
 
 /* ================= screen navigation ================= */
-const ALL_SCREENS = ['login', 'hub', 'menu', 'matchup', 'wcScreen', 'questsScreen', 'storeScreen', 'endScreen'];
-const CURBAR_ON = ['hub', 'questsScreen', 'storeScreen', 'wcScreen', 'matchup'];
+const ALL_SCREENS = ['login', 'hub', 'menu', 'matchup', 'wcScreen', 'questsScreen', 'storeScreen', 'endScreen', 'dreamScreen'];
+const CURBAR_ON = ['hub', 'questsScreen', 'storeScreen', 'wcScreen', 'matchup', 'dreamScreen'];
 
 function showScreen(id){
   for (const s of ALL_SCREENS){
@@ -327,6 +327,7 @@ window.Economy = Economy;
     if (window.WorldCup && WorldCup.active()){ WorldCup.render(); showScreen('wcScreen'); }
     else window.enterMode('wc');
   };
+  document.getElementById('tileDream').onclick = () => window.DreamSquad.open();
   document.getElementById('tileQuests').onclick = () => { Economy.renderQuests(); showScreen('questsScreen'); };
   document.getElementById('tileStore').onclick = () => { Economy.renderStore(); showScreen('storeScreen'); };
   document.getElementById('gemPlus').onclick = () => { Economy.renderStore(); showScreen('storeScreen'); };
