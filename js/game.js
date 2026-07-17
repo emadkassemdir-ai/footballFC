@@ -925,10 +925,15 @@ function endMatch(w){
   ui.endResult.textContent = you;
   ui.endScore.innerHTML = `${h.country.flag} ${h.score} &nbsp;—&nbsp; ${a.score} ${a.country.flag}`;
   const totPoss = w.stats[0].poss + w.stats[1].poss || 1;
+  const career = Auth.recordResult(h.score, a.score);
+  if (window.updateProfileChip) window.updateProfileChip();
+  const p = Auth.current();
   ui.endStats.innerHTML =
     `${h.country.name} vs ${a.country.name}<br>` +
     `Possession: ${Math.round(w.stats[0].poss / totPoss * 100)}% — ${Math.round(w.stats[1].poss / totPoss * 100)}%<br>` +
-    `Shots: ${w.stats[0].shots} — ${w.stats[1].shots}`;
+    `Shots: ${w.stats[0].shots} — ${w.stats[1].shots}<br>` +
+    `<span style="color:#ffd75e">${p ? p.name : 'Player'} career: ` +
+    `P${career.played} W${career.w} D${career.d} L${career.l} • Goals ${career.gf}-${career.ga}</span>`;
   ui.hud.classList.add('hidden');
   ui.endScreen.classList.remove('hidden');
 }

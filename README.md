@@ -16,6 +16,34 @@ python3 -m http.server 8000
 # then open http://localhost:8000
 ```
 
+## Login with Google
+
+The game has a sign-in screen with **Login with Google** (via Google Identity
+Services) and a **Play as Guest** option. Signing in gives you a player profile —
+your name and avatar in the menu — and a career record (played / won / drawn /
+lost, goals for & against) that is saved per account on your device and shown
+after every match.
+
+The Google button needs a free OAuth Client ID (guest mode works without it):
+
+1. Go to [Google Cloud Console → Credentials](https://console.cloud.google.com/apis/credentials)
+   (create a project if you don't have one).
+2. **Create Credentials → OAuth client ID → Web application.**
+3. Under **Authorized JavaScript origins** add where you host the game, e.g.
+   `https://<your-username>.github.io` and `http://localhost:8000` for local play.
+4. Copy the Client ID (ends in `.apps.googleusercontent.com`) and paste it into
+   the one-liner near the bottom of `index.html`:
+
+```html
+<script>
+  window.GOOGLE_CLIENT_ID = 'YOUR_CLIENT_ID.apps.googleusercontent.com';
+</script>
+```
+
+That's the whole setup. Note: this is a fully static game with no server, so the
+Google ID token is decoded in the browser and used only as a game identity —
+nothing is sent anywhere, and stats live in your browser's localStorage.
+
 ## Features
 
 - **All 211 FIFA member nations** with flags, confederations, and realistic team ratings
