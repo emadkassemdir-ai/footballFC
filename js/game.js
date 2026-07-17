@@ -38,6 +38,25 @@ let pickStage = 0;                 // 0 = pick user team, 1 = pick opponent
 let selHome = null, selAway = null;
 let confedFilter = 'ALL';
 let matchLen = 300;
+let AppMode = 'quick';             // 'quick' | 'wc' | 'pens'
+let pendingCtx = { mode: 'quick' };
+let matchContext = { mode: 'quick' };
+
+window.enterMode = function(mode){
+  AppMode = mode;
+  pickStage = 0; selHome = null; selAway = null;
+  ui.pickLabel.textContent =
+    mode === 'wc' ? '🏆 SELECT YOUR HOME NATION FOR THE WORLD CUP' :
+    mode === 'pens' ? '🥅 PENALTIES — SELECT YOUR NATION' : 'SELECT YOUR NATION';
+  ui.search.value = '';
+  renderGrid();
+  showScreen('menu');
+};
+
+window.startWCMatch = function(homeC, awayC, knockout){
+  selHome = homeC; selAway = awayC;
+  showMatchup({ mode: 'wc', knockout });
+};
 
 function ratingClass(r){ return r >= 84 ? 'r-elite' : r >= 74 ? 'r-good' : r >= 64 ? 'r-mid' : 'r-low'; }
 function hex(c){ return '#' + c.toString(16).padStart(6, '0'); }
@@ -61,12 +80,20 @@ function renderGrid(){
 
 function pickCountry(c){
   AudioFX.ensure();
+  if (AppMode === 'wc'){
+    WorldCup.create(c.id);
+    WorldCup.render();
+    showScreen('wcScreen');
+    return;
+  }
   if (pickStage === 0){
     selHome = c; pickStage = 1;
     ui.pickLabel.textContent = `YOU: ${c.flag} ${c.name} — NOW SELECT YOUR OPPONENT`;
     ui.search.value = ''; renderGrid(); ui.grid.scrollTop = 0;
   } else {
-    selAway = c; showMatchup();
+    selAway = c;
+    if (AppMode === 'pens') startMatch(selHome, selAway, { mode: 'pens' });
+    else showMatchup({ mode: 'quick' });
   }
 }
 
@@ -81,20 +108,12 @@ function squadHTML(country){
     `<div class="squad">${rows}</div>`;
 }
 
-function showMatchup(){
-  ui.menu.classList.add('hidden');
-  ui.matchup.classList.remove('hidden');
+function showMatchup(ctx){
+  pendingCtx = ctx || { mode: 'quick' };
+  Economy.renderBoostRow();
+  showScreen('matchup');
   ui.panelHome.innerHTML = squadHTML(selHome);
   ui.panelAway.innerHTML = squadHTML(selAway);
-}
-
-function backToMenu(){
-  ui.matchup.classList.add('hidden');
-  ui.endScreen.classList.add('hidden');
-  ui.menu.classList.remove('hidden');
-  pickStage = 0; selHome = null; selAway = null;
-  ui.pickLabel.textContent = 'SELECT YOUR NATION';
-  ui.search.value = ''; renderGrid();
 }
 
 /* menu wiring */
@@ -105,13 +124,16 @@ for (const cf of CONFEDS){
   ui.filters.appendChild(b);
 }
 ui.search.addEventListener('input', renderGrid);
-$('backBtn').onclick = backToMenu;
-$('menuBtn').onclick = backToMenu;
-for (const b of document.querySelectorAll('.opt-row button')){
-  b.onclick = () => { matchLen = +b.dataset.len; for (const x of document.querySelectorAll('.opt-row button')) x.classList.toggle('active', x === b); };
+$('backBtn').onclick = () => {
+  if (pendingCtx.mode === 'wc'){ WorldCup.render(); showScreen('wcScreen'); }
+  else showScreen('menu');
+};
+for (const b of document.querySelectorAll('#matchup .opt-row button[data-len]')){
+  b.onclick = () => { matchLen = +b.dataset.len; for (const x of document.querySelectorAll('#matchup .opt-row button[data-len]')) x.classList.toggle('active', x === b); };
 }
-$('kickoffBtn').onclick = () => startMatch(selHome, selAway);
-$('rematchBtn').onclick = () => { ui.endScreen.classList.add('hidden'); startMatch(selHome, selAway); };
+$('kickoffBtn').onclick = () => startMatch(selHome, selAway, pendingCtx);
+$('rematchBtn').onclick = () => { /* handler set dynamically in endMatch */ };
+$('endHubBtn').onclick = () => showScreen('hub');
 renderGrid();
 
 /* ================= three.js scene ================= */
@@ -213,8 +235,29 @@ function buildGoal(dir){
 }
 
 const SKIN_TONES = [0xf2c99a, 0xd9a066, 0xb07a45, 0x8a5a2e, 0x6b422a, 0xf7d7b0];
+const HAIR_COLORS = [0x181210, 0x2a1a10, 0x090909, 0x5a3a1a, 0x7a5024, 0xd9b380];
+const BOOT_COLORS = [0x111111, 0x111111, 0xe8e8e8, 0xff4444, 0x3bb2f6, 0xffd700];
 
-function buildPlayerMesh(kit1, kit2, skin, isGK){
+/* shirt-number textures, cached per number+ink colour */
+const numberTexCache = {};
+function numberTexture(num, dark){
+  const k = num + (dark ? 'd' : 'l');
+  if (numberTexCache[k]) return numberTexCache[k];
+  const c = document.createElement('canvas'); c.width = c.height = 64;
+  const g = c.getContext('2d');
+  g.font = '900 44px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.fillStyle = dark ? '#111111' : '#ffffff';
+  g.fillText(num, 32, 34);
+  const t = new THREE.CanvasTexture(c);
+  numberTexCache[k] = t;
+  return t;
+}
+function isLightColor(hexc){
+  const r = (hexc >> 16) & 255, g2 = (hexc >> 8) & 255, b = hexc & 255;
+  return 0.299 * r + 0.587 * g2 + 0.114 * b > 150;
+}
+
+function buildPlayerMesh(kit1, kit2, skin, isGK, rng, number){
   const shirtC = isGK ? (((kit1 & 0xffff00) === 0xffff00 || kit1 === 0xfecc02) ? 0x14b8a6 : 0xf0c020) : kit1;
   const shortC = isGK ? 0x222222 : kit2;
   const g = new THREE.Group();
@@ -222,20 +265,56 @@ function buildPlayerMesh(kit1, kit2, skin, isGK){
   const shortM = new THREE.MeshStandardMaterial({ color: shortC, roughness: 0.75 });
   const skinM = new THREE.MeshStandardMaterial({ color: skin, roughness: 0.7 });
 
+  // varied builds: height & bulk
+  const height = 0.93 + rng() * 0.16;
+  const bulk = 0.92 + rng() * 0.18;
+
   const torso = new THREE.Mesh(new THREE.CapsuleGeometry(0.34, 0.55, 4, 10), shirtM);
   torso.position.y = 1.22; torso.castShadow = true; g.add(torso);
   const hips = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.28, 0.3, 10), shortM);
   hips.position.y = 0.82; hips.castShadow = true; g.add(hips);
   const head = new THREE.Mesh(new THREE.SphereGeometry(0.24, 12, 10), skinM);
   head.position.y = 1.86; head.castShadow = true; g.add(head);
-  const hair = new THREE.Mesh(new THREE.SphereGeometry(0.25, 12, 8, 0, Math.PI * 2, 0, Math.PI * 0.45), new THREE.MeshStandardMaterial({ color: 0x2a1a10, roughness: 0.9 }));
-  hair.position.y = 1.9; g.add(hair);
+
+  // hairstyles: 0 bald · 1 short crop · 2 afro/full · 3 mohawk-ish
+  const style = Math.floor(rng() * 4);
+  const hairC = HAIR_COLORS[Math.floor(rng() * HAIR_COLORS.length)];
+  if (style > 0){
+    const hairM = new THREE.MeshStandardMaterial({ color: hairC, roughness: 0.95 });
+    let hair;
+    if (style === 1){
+      hair = new THREE.Mesh(new THREE.SphereGeometry(0.25, 12, 8, 0, Math.PI * 2, 0, Math.PI * 0.45), hairM);
+      hair.position.y = 1.9;
+    } else if (style === 2){
+      hair = new THREE.Mesh(new THREE.SphereGeometry(0.29, 12, 10), hairM);
+      hair.scale.y = 0.82; hair.position.y = 1.98;
+    } else {
+      hair = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.14, 0.1), hairM);
+      hair.position.y = 2.1;
+    }
+    g.add(hair);
+  }
+
+  // shirt number on the back
+  const numPlane = new THREE.Mesh(
+    new THREE.PlaneGeometry(0.5, 0.5),
+    new THREE.MeshBasicMaterial({ map: numberTexture(number, isLightColor(shirtC)), transparent: true }));
+  numPlane.position.set(0, 1.32, -0.38);
+  numPlane.rotation.y = Math.PI;
+  g.add(numPlane);
 
   const limbs = { legs: [], arms: [] };
   const legG = new THREE.CylinderGeometry(0.11, 0.09, 0.72, 8); legG.translate(0, -0.36, 0);
+  const sockM = new THREE.MeshStandardMaterial({ color: shortC, roughness: 0.85 });
+  const bootM = new THREE.MeshStandardMaterial({ color: BOOT_COLORS[Math.floor(rng() * BOOT_COLORS.length)], roughness: 0.5 });
   for (const s of [-1, 1]){
-    const leg = new THREE.Mesh(legG, skinM.clone());
-    leg.material.color.setHex(skin); leg.position.set(0, 0.72, s * 0.15); leg.castShadow = true;
+    const leg = new THREE.Mesh(legG, skinM);
+    leg.position.set(0, 0.72, s * 0.15); leg.castShadow = true;
+    // sock + boot ride along as children of the swinging leg
+    const sock = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.105, 0.3, 8), sockM);
+    sock.position.y = -0.5; leg.add(sock);
+    const boot = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.1, 0.3), bootM);
+    boot.position.set(0, -0.7, 0.05); leg.add(boot);
     g.add(leg); limbs.legs.push(leg);
   }
   const armG = new THREE.CylinderGeometry(0.09, 0.07, 0.6, 8); armG.translate(0, -0.3, 0);
@@ -244,6 +323,7 @@ function buildPlayerMesh(kit1, kit2, skin, isGK){
     arm.position.set(0, 1.55, s * 0.42); arm.castShadow = true;
     g.add(arm); limbs.arms.push(arm);
   }
+  g.scale.set(bulk, height, bulk);
   return { group: g, limbs };
 }
 
@@ -334,7 +414,7 @@ class Player {
     this.isGK = data.role === 'GK';
     const rng = mulberry32(hashStr(team.country.name + data.name));
     const skin = SKIN_TONES[(rng() * SKIN_TONES.length) | 0];
-    const built = buildPlayerMesh(team.country.kit1, team.country.kit2, skin, this.isGK);
+    const built = buildPlayerMesh(team.country.kit1, team.country.kit2, skin, this.isGK, rng, data.number);
     this.mesh = built.group; this.limbs = built.limbs;
     this.pos = this.mesh.position;
     this.vel = new THREE.Vector3();
@@ -429,11 +509,22 @@ function buildWorld(homeC, awayC){
   mkStand(100, HALF_L + 24, 0, -Math.PI / 2, 0.42);
   mkStand(100, -HALF_L - 24, 0, Math.PI / 2, 0.42);
 
-  // ball
+  // ball (golden if the cosmetic is owned)
+  const golden = Economy.inventory().goldenBall;
   const ballMesh = new THREE.Mesh(new THREE.SphereGeometry(BALL_R, 20, 16),
-    new THREE.MeshStandardMaterial({ map: ballTexture(), roughness: 0.5 }));
+    new THREE.MeshStandardMaterial({
+      map: golden ? null : ballTexture(),
+      color: golden ? 0xffd700 : 0xffffff,
+      metalness: golden ? 0.85 : 0, roughness: golden ? 0.25 : 0.5 }));
   ballMesh.castShadow = true;
   scene.add(ballMesh);
+
+  // penalty aim reticle (hidden outside shootouts)
+  const reticle = new THREE.Mesh(new THREE.TorusGeometry(0.45, 0.07, 8, 20),
+    new THREE.MeshBasicMaterial({ color: 0xff3355 }));
+  reticle.rotation.y = Math.PI / 2;
+  reticle.visible = false;
+  scene.add(reticle);
 
   // controlled-player ring
   const ring = new THREE.Mesh(new THREE.RingGeometry(0.7, 0.95, 24),
@@ -444,11 +535,12 @@ function buildWorld(homeC, awayC){
     state: 'KICKOFF', stateT: 0,
     time: 0, matchLen,
     ball: { pos: ballMesh.position, vel: new THREE.Vector3(), mesh: ballMesh, owner: null, lastTouchTeam: 0, noPickup: null, noPickupUntil: 0 },
-    ring,
+    ring, reticle,
     teams: [], controlled: null,
     stats: [{ shots: 0, poss: 0 }, { shots: 0, poss: 0 }],
     goalScorer: null, kickoffTeam: 1,
     camPos: new THREE.Vector3(0, 34, 50), camLook: new THREE.Vector3(0, 0, 0),
+    confetti: [], pens: null, boosts: {},
   };
 
   for (let ti = 0; ti < 2; ti++){
@@ -513,9 +605,54 @@ function nearestPlayer(players, point, excludeGK){
   return { player: best, dist: bd };
 }
 
+/* ---- confetti ---- */
+const CONFETTI_COLORS = [[1, .84, .2], [.35, .94, .55], [.23, .7, .96], [1, .33, .44], [1, 1, 1], [1, .55, .15]];
+function spawnConfetti(w, x, y, z, count){
+  const pos = new Float32Array(count * 3), col = new Float32Array(count * 3);
+  const vels = [];
+  for (let i = 0; i < count; i++){
+    pos[i * 3] = x + (Math.random() - 0.5) * 6;
+    pos[i * 3 + 1] = y + Math.random() * 3;
+    pos[i * 3 + 2] = z + (Math.random() - 0.5) * 6;
+    const c = CONFETTI_COLORS[(Math.random() * CONFETTI_COLORS.length) | 0];
+    col[i * 3] = c[0]; col[i * 3 + 1] = c[1]; col[i * 3 + 2] = c[2];
+    vels.push([(Math.random() - 0.5) * 7, 5 + Math.random() * 8, (Math.random() - 0.5) * 7]);
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
+  const mat = new THREE.PointsMaterial({ size: 0.4, vertexColors: true, transparent: true, opacity: 1 });
+  const points = new THREE.Points(geo, mat);
+  scene.add(points);
+  w.confetti.push({ points, vels, life: 2.6, maxLife: 2.6 });
+}
+function updateConfetti(w, dt){
+  for (let i = w.confetti.length - 1; i >= 0; i--){
+    const c = w.confetti[i];
+    c.life -= dt;
+    const arr = c.points.geometry.attributes.position.array;
+    for (let j = 0; j < c.vels.length; j++){
+      c.vels[j][1] -= 11 * dt;
+      arr[j * 3] += c.vels[j][0] * dt;
+      arr[j * 3 + 1] += c.vels[j][1] * dt;
+      arr[j * 3 + 2] += c.vels[j][2] * dt;
+    }
+    c.points.geometry.attributes.position.needsUpdate = true;
+    c.points.material.opacity = Math.max(0, c.life / c.maxLife);
+    if (c.life <= 0){
+      scene.remove(c.points);
+      c.points.geometry.dispose();
+      c.points.material.dispose();
+      w.confetti.splice(i, 1);
+    }
+  }
+}
+
 /* ---- per-frame match update ---- */
 function updateMatch(w, dt){
   const b = w.ball;
+
+  if (w.state === 'PENS'){ updatePens(w, dt); return; }
 
   if (w.state === 'KICKOFF'){
     w.stateT -= dt;
@@ -546,7 +683,13 @@ function updateMatch(w, dt){
   w.time += dt;
   const minute = Math.min(90, Math.floor(w.time / w.matchLen * 90));
   ui.clock.textContent = minute + "'";
-  if (w.time >= w.matchLen){ endMatch(w); return; }
+  if (w.time >= w.matchLen){
+    if (matchContext.knockout && w.teams[0].score === w.teams[1].score){
+      showToast('DRAW — PENALTIES DECIDE IT!');
+      startShootout(w, (winnerIdx, scores) => endMatch(w, { winnerIdx, scores }));
+    } else endMatch(w);
+    return;
+  }
   if (b.owner) w.stats[b.owner.team.index].poss += dt;
 
   /* choose controlled player for user team */
@@ -611,7 +754,7 @@ function updateUserPlayer(w, p, dt, passHit, shootHit){
   if (b.owner === p){
     if (shootHit){
       const gz = dir ? dir.z * GOAL_HW * 0.9 : (Math.random() * 2 - 1) * GOAL_HW * 0.4;
-      const spread = (Math.random() * 2 - 1) * (1.3 - p.skill / 99);
+      const spread = (Math.random() * 2 - 1) * (1.3 - p.skill / 99) * (w.boosts.precision ? 0.35 : 1);
       kickBall(w, p, p.team.attackDir * HALF_L - p.pos.x, gz + spread * 4 - p.pos.z, 27 + p.skill * 0.1, 4.5 + Math.random() * 3);
       w.stats[p.team.index].shots++;
       return;
@@ -908,6 +1051,8 @@ function scoreGoal(w, scoringTeamIdx){
   ui.bannerSub.textContent = (scorer ? scorer.data.name + ' — ' : '') + team.country.flag + ' ' + team.country.name;
   ui.banner.classList.add('show');
   AudioFX.whistle(false); AudioFX.cheer();
+  spawnConfetti(w, Math.sign(w.ball.pos.x) * (HALF_L - 4), 2,
+    Math.max(-20, Math.min(20, w.ball.pos.z)), Economy.inventory().fireworks ? 420 : 160);
   w.kickoffTeam = 1 - scoringTeamIdx;
   w.state = 'GOAL'; w.stateT = 2.6;
   w.ball.vel.set(0, 0, 0); w.ball.owner = null;
@@ -917,29 +1062,295 @@ function updateScoreboard(w){
   ui.sbScore.textContent = w.teams[0].score + ' - ' + w.teams[1].score;
 }
 
-function endMatch(w){
+/* ================= penalty shootout ================= */
+const SPOT_X = HALF_L - 11;
+const PENS_TAKERS = [9, 7, 10, 8, 6, 5, 2, 3, 1, 4]; // squad indices, cycled
+
+function startShootout(w, after){
+  w.pens = {
+    after, scores: [0, 0], kicks: [[], []],
+    shooterTeam: 0, phase: 'ready', t: 1.4,
+    target: null, gkDive: 0, outcome: null, flyT: 0, from: new THREE.Vector3(),
+    endPoint: new THREE.Vector3(), diveChoice: 0, winner: null, finished: false,
+  };
+  w.state = 'PENS';
+  ui.hud.classList.remove('hidden');
+  $('pensBoard').classList.remove('hidden');
+  ui.clock.textContent = 'PENS';
+  // park both squads around the centre circle
+  for (const team of w.teams)
+    for (const p of team.players){
+      p.pos.set(-4 - p.idx * 1.6, 0, team.index === 0 ? -7 : 7);
+      p.vel.set(0, 0, 0);
+      p.facing = Math.PI / 2;
+    }
+  updatePensBoard(w);
+  setupPensKick(w);
+  AudioFX.whistle(false);
+}
+
+function pensShooter(w){
+  const st = w.pens.shooterTeam;
+  const idx = PENS_TAKERS[w.pens.kicks[st].length % PENS_TAKERS.length];
+  return w.teams[st].players[idx];
+}
+
+function setupPensKick(w){
+  const P = w.pens;
+  const shooter = pensShooter(w);
+  const keeper = w.teams[1 - P.shooterTeam].players[0];
+  shooter.pos.set(SPOT_X - 3.2, 0, 1.4);
+  shooter.facing = Math.atan2(1, 0.4);
+  keeper.pos.set(HALF_L - 0.9, 0, 0);
+  keeper.facing = Math.atan2(-1, 0);
+  const b = w.ball;
+  b.owner = null; b.vel.set(0, 0, 0);
+  b.pos.set(SPOT_X, BALL_R, 0);
+  P.phase = 'ready'; P.t = 1.3; P.diveChoice = 0;
+  Input.shootHit = Input.passHit = false;
+  showToast(shooter.data.name + ' steps up…');
+}
+
+function pensDecideWinner(P){
+  const [s0, s1] = P.scores;
+  const k0 = P.kicks[0].length, k1 = P.kicks[1].length;
+  const rem0 = Math.max(0, 5 - k0), rem1 = Math.max(0, 5 - k1);
+  if (s0 > s1 + rem1) return 0;
+  if (s1 > s0 + rem0) return 1;
+  if (k0 >= 5 && k1 >= 5 && k0 === k1 && s0 !== s1) return s0 > s1 ? 0 : 1;
+  return null;
+}
+
+function updatePensBoard(w){
+  const P = w.pens;
+  const ticks = (arr) => {
+    const len = Math.max(5, arr.length);
+    let out = '';
+    for (let i = 0; i < len; i++) out += i < arr.length ? (arr[i] ? '●' : '✕') : '○';
+    return out;
+  };
+  $('pensBoard').innerHTML =
+    `${w.teams[0].country.code3} <span style="color:#59f08c">${ticks(P.kicks[0])}</span> ` +
+    `<span style="color:#ffd75e">${P.scores[0]} : ${P.scores[1]}</span> ` +
+    `<span style="color:#ff5470">${ticks(P.kicks[1])}</span> ${w.teams[1].country.code3}`;
+}
+
+function pensBeginFly(w){
+  const P = w.pens;
+  const skill = pensShooter(w).skill;
+  // outcome decided up-front, then animated
+  if (Math.abs(P.target.z) > GOAL_HW - 0.05 || P.target.y > GOAL_H - 0.05){
+    P.outcome = 'miss';
+  } else if (Math.abs(P.gkDive - P.target.z) < 1.8 && P.target.y < 2.3 && Math.random() < 0.74){
+    P.outcome = 'save';
+  } else {
+    P.outcome = 'goal';
+  }
+  P.from.copy(w.ball.pos);
+  P.endPoint.set(
+    P.outcome === 'save' ? HALF_L - 1.6 : HALF_L + 0.5,
+    Math.max(0.2, P.target.y),
+    P.outcome === 'miss' ? P.target.z * 1.25 : P.target.z);
+  P.flyT = 0;
+  P.phase = 'fly';
+  w.reticle.visible = false;
+  AudioFX.kick(30 + skill * 0.05);
+}
+
+function updatePens(w, dt){
+  const P = w.pens;
+  const shooter = pensShooter(w);
+  const keeper = w.teams[1 - P.shooterTeam].players[0];
+  const userShooting = P.shooterTeam === 0;
+  for (const team of w.teams) for (const p of team.players) p.animate(dt);
+
+  if (P.phase === 'ready'){
+    P.t -= dt;
+    if (P.t <= 0){
+      if (userShooting){
+        P.phase = 'aim'; P.t = 0;
+        showToast('AIM with the moving ring — SHOOT to strike!');
+      } else {
+        P.phase = 'dive'; P.t = 1.5;
+        // AI picks its shot now
+        const corner = Math.random() < 0.72;
+        P.target = {
+          z: corner ? (Math.random() < 0.5 ? -1 : 1) * (1.8 + Math.random() * (GOAL_HW - 2.4)) : (Math.random() - 0.5) * 2,
+          y: 0.4 + Math.random() * (GOAL_H - 1.1),
+        };
+        if (Math.random() < 0.08) P.target.z *= 1.6; // occasional blaze wide
+        showToast('DIVE — press ◀ ▲ ▶ !');
+      }
+    }
+    return;
+  }
+
+  if (P.phase === 'aim'){
+    P.t += dt;
+    const r = w.reticle;
+    r.visible = true;
+    r.position.set(HALF_L - 0.35,
+      0.8 + (0.5 + 0.5 * Math.sin(P.t * 1.83)) * (GOAL_H - 1.3),
+      Math.sin(P.t * 2.35) * (GOAL_HW - 0.8));
+    if (Input.shootHit || Input.passHit){
+      Input.shootHit = Input.passHit = false;
+      const err = (1 - shooter.skill / 130);
+      P.target = {
+        z: r.position.z + (Math.random() - 0.5) * 2 * err,
+        y: r.position.y + (Math.random() - 0.5) * 1.2 * err,
+      };
+      // keeper guesses: 40% reads the shot, otherwise random third
+      const thirds = [-3.3, 0, 3.3];
+      P.gkDive = Math.random() < 0.4
+        ? thirds.reduce((a, b) => Math.abs(b - P.target.z) < Math.abs(a - P.target.z) ? b : a)
+        : thirds[(Math.random() * 3) | 0];
+      pensBeginFly(w);
+    }
+    return;
+  }
+
+  if (P.phase === 'dive'){
+    P.t -= dt;
+    if (Input.keys.ArrowLeft || Input.keys.KeyA) P.diveChoice = -1;
+    else if (Input.keys.ArrowRight || Input.keys.KeyD) P.diveChoice = 1;
+    else if (Input.keys.ArrowUp || Input.keys.KeyW) P.diveChoice = 0;
+    if (Input.joy.active) P.diveChoice = Input.joy.x < -0.3 ? -1 : Input.joy.x > 0.3 ? 1 : 0;
+    if (P.t <= 0){
+      P.gkDive = P.diveChoice * 3.3;
+      pensBeginFly(w);
+    }
+    return;
+  }
+
+  if (P.phase === 'fly'){
+    P.flyT = Math.min(1, P.flyT + dt * 2.3);
+    w.ball.pos.lerpVectors(P.from, P.endPoint, P.flyT);
+    w.ball.pos.y += Math.sin(Math.PI * P.flyT) * 0.6;
+    keeper.pos.z += (P.gkDive - keeper.pos.z) * Math.min(1, dt * 7);
+    keeper.mesh.rotation.z = -Math.sign(P.gkDive || 0.001) * Math.min(0.9, Math.abs(keeper.pos.z) * 0.25) * (P.flyT);
+    if (P.flyT >= 1){
+      const st = P.shooterTeam;
+      const scored = P.outcome === 'goal';
+      P.kicks[st].push(scored);
+      if (scored){
+        P.scores[st]++;
+        AudioFX.cheer();
+        spawnConfetti(w, HALF_L - 3, 2, P.target.z, Economy.inventory().fireworks ? 260 : 100);
+        showToast('GOAL!');
+      } else {
+        AudioFX.whistle(false);
+        showToast(P.outcome === 'save' ? 'SAVED BY THE KEEPER!' : 'MISSED!');
+      }
+      updatePensBoard(w);
+      P.phase = 'result'; P.t = 1.4;
+    }
+    return;
+  }
+
+  if (P.phase === 'result'){
+    P.t -= dt;
+    keeper.mesh.rotation.z *= 0.9;
+    if (P.t <= 0){
+      const winner = pensDecideWinner(P);
+      if (winner !== null){
+        P.winner = winner;
+        P.phase = 'end'; P.t = 2.4;
+        const wc = w.teams[winner].country;
+        ui.bannerMain.textContent = winner === 0 ? 'YOU WIN!' : 'SHOOTOUT LOST';
+        ui.bannerSub.textContent = `${wc.flag} ${wc.name} win ${P.scores[winner]}–${P.scores[1 - winner]} on penalties`;
+        ui.banner.classList.add('show');
+        AudioFX.whistle(true);
+        if (winner === 0) spawnConfetti(w, SPOT_X, 3, 0, Economy.inventory().fireworks ? 500 : 220);
+      } else {
+        P.shooterTeam = 1 - P.shooterTeam;
+        setupPensKick(w);
+      }
+    }
+    return;
+  }
+
+  if (P.phase === 'end'){
+    P.t -= dt;
+    if (P.t <= 0 && !P.finished){
+      P.finished = true;
+      ui.banner.classList.remove('show');
+      P.after(P.winner, P.scores.slice());
+    }
+  }
+}
+
+function endMatch(w, pens){
   w.state = 'END';
   AudioFX.whistle(true);
+  ui.banner.classList.remove('show');
   const [h, a] = w.teams;
-  const you = h.score > a.score ? 'YOU WIN! 🏆' : h.score < a.score ? 'DEFEAT' : 'DRAW';
-  ui.endResult.textContent = you;
-  ui.endScore.innerHTML = `${h.country.flag} ${h.score} &nbsp;—&nbsp; ${a.score} ${a.country.flag}`;
-  const totPoss = w.stats[0].poss + w.stats[1].poss || 1;
-  const career = Auth.recordResult(h.score, a.score);
+  const mode = matchContext.mode;
+  const iWon = pens ? pens.winnerIdx === 0 : h.score > a.score;
+  const iDrew = !pens && h.score === a.score;
+
+  $('endTitle').textContent = mode === 'pens' ? 'Shootout Over' : mode === 'wc' ? '🏆 World Cup' : 'Full Time';
+  ui.endResult.textContent = iWon ? 'YOU WIN! 🏆' : iDrew ? 'DRAW' : 'DEFEAT';
+  ui.endScore.innerHTML = mode === 'pens'
+    ? `${h.country.flag} ${pens.scores[0]} &nbsp;—&nbsp; ${pens.scores[1]} ${a.country.flag}`
+    : `${h.country.flag} ${h.score} &nbsp;—&nbsp; ${a.score} ${a.country.flag}` +
+      (pens ? `<div style="font-size:16px;color:#9fc2e0">${pens.scores[0]}–${pens.scores[1]} on penalties</div>` : '');
+
+  /* rewards & quest progress */
+  let coins;
+  Economy.event('match');
+  if (mode === 'pens'){
+    coins = iWon ? 60 : 15;
+    if (iWon) Economy.event('pens_win');
+  } else {
+    coins = 25 + h.score * 10 + (iWon ? 75 : iDrew ? 25 : 0);
+    Economy.event('goal', h.score);
+    if (h.score >= 3) Economy.event('hattrick');
+    if (iWon) Economy.event('win');
+    if (pens && iWon) Economy.event('pens_win');
+  }
+  Economy.addCoins(coins);
+  $('endRewards').textContent = `MATCH REWARD: +${coins} 🪙`;
+
+  /* stats + career */
+  if (mode === 'pens'){
+    ui.endStats.innerHTML = `${h.country.name} vs ${a.country.name} — penalty shootout`;
+  } else {
+    const totPoss = w.stats[0].poss + w.stats[1].poss || 1;
+    const career = Auth.recordResult(h.score, a.score);
+    const p = Auth.current();
+    ui.endStats.innerHTML =
+      `${h.country.name} vs ${a.country.name}<br>` +
+      `Possession: ${Math.round(w.stats[0].poss / totPoss * 100)}% — ${Math.round(w.stats[1].poss / totPoss * 100)}%<br>` +
+      `Shots: ${w.stats[0].shots} — ${w.stats[1].shots}<br>` +
+      `<span style="color:#ffd75e">${p ? p.name : 'Player'} career: ` +
+      `P${career.played} W${career.w} D${career.d} L${career.l} • Goals ${career.gf}-${career.ga}</span>`;
+  }
   if (window.updateProfileChip) window.updateProfileChip();
-  const p = Auth.current();
-  ui.endStats.innerHTML =
-    `${h.country.name} vs ${a.country.name}<br>` +
-    `Possession: ${Math.round(w.stats[0].poss / totPoss * 100)}% — ${Math.round(w.stats[1].poss / totPoss * 100)}%<br>` +
-    `Shots: ${w.stats[0].shots} — ${w.stats[1].shots}<br>` +
-    `<span style="color:#ffd75e">${p ? p.name : 'Player'} career: ` +
-    `P${career.played} W${career.w} D${career.d} L${career.l} • Goals ${career.gf}-${career.ga}</span>`;
+
+  /* routing */
+  const rematch = $('rematchBtn');
+  if (mode === 'wc'){
+    WorldCup.reportUserMatch(h.score, a.score, pens ? pens.winnerIdx === 0 : null);
+    rematch.textContent = 'CONTINUE ▶';
+    rematch.onclick = () => { WorldCup.render(); showScreen('wcScreen'); };
+  } else {
+    rematch.textContent = 'REMATCH';
+    rematch.onclick = () => startMatch(h.country, a.country, matchContext);
+  }
   ui.hud.classList.add('hidden');
-  ui.endScreen.classList.remove('hidden');
+  $('pensBoard').classList.add('hidden');
+  showScreen('endScreen');
 }
 
 /* ---- camera & minimap ---- */
 function updateCamera(w, dt){
+  if (w.state === 'PENS'){
+    w.camPos.lerp(new THREE.Vector3(SPOT_X - 13, 5.2, 2.5), Math.min(1, dt * 2.6));
+    w.camLook.lerp(new THREE.Vector3(HALF_L, 1.4, 0), Math.min(1, dt * 3.4));
+    camera.position.copy(w.camPos);
+    camera.lookAt(w.camLook);
+    return;
+  }
   const b = w.ball.pos;
   const tx = Math.max(-36, Math.min(36, b.x * 0.78));
   const tz = b.z * 0.42 + 42;
@@ -970,8 +1381,9 @@ function drawMinimap(w){
 }
 
 /* ---- match lifecycle ---- */
-function startMatch(homeC, awayC){
+function startMatch(homeC, awayC, ctx){
   AudioFX.ensure();
+  matchContext = ctx || { mode: 'quick' };
   if (!renderer) makeRenderer();
   if (world){ // dispose previous scene
     scene.traverse((o) => { if (o.geometry) o.geometry.dispose(); if (o.material){ (Array.isArray(o.material) ? o.material : [o.material]).forEach(m => { if (m.map) m.map.dispose(); m.dispose(); }); } });
@@ -979,9 +1391,17 @@ function startMatch(homeC, awayC){
   world = buildWorld(homeC, awayC);
   world.matchLen = matchLen;
 
-  ui.matchup.classList.add('hidden');
-  ui.menu.classList.add('hidden');
-  ui.endScreen.classList.add('hidden');
+  /* apply purchased match boosts (selected on the matchup screen) */
+  const boosts = Economy.consumeSelectedBoosts();
+  world.boosts = boosts;
+  const userTeam = world.teams[0];
+  if (boosts.teamTalk){
+    userTeam.aiMult += 0.04;
+    for (const p of userTeam.players) p.skill = Math.min(99, p.skill + 3);
+  }
+  if (boosts.rocketBoots) for (const p of userTeam.players) p.maxSpeed *= 1.12;
+
+  showScreen(null);
   ui.hud.classList.remove('hidden');
   ui.sbNameH.textContent = homeC.code3; ui.sbNameA.textContent = awayC.code3;
   ui.sbKitH.style.background = hex(homeC.kit1); ui.sbKitA.style.background = hex(awayC.kit1);
@@ -990,8 +1410,12 @@ function startMatch(homeC, awayC){
   if (!document.body.classList.contains('touch')) scheduleHintFade();
   else ui.hint.textContent = 'DRAG LEFT SIDE TO MOVE • TAP PASS / SHOOT';
 
-  setupKickoff(world, 0);
-  AudioFX.whistle(false);
+  if (matchContext.mode === 'pens'){
+    startShootout(world, (winnerIdx, scores) => endMatch(world, { winnerIdx, scores }));
+  } else {
+    setupKickoff(world, 0);
+    AudioFX.whistle(false);
+  }
 }
 
 /* ---- main loop ---- */
@@ -1003,6 +1427,7 @@ function loop(now){
   if (!world || !renderer) return;
   if (world.state !== 'PAUSED' && world.state !== 'MENU'){
     updateMatch(world, dt);
+    updateConfetti(world, dt);
     // controlled ring follows
     if (world.controlled){
       world.ring.visible = true;

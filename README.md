@@ -44,6 +44,45 @@ That's the whole setup. Note: this is a fully static game with no server, so the
 Google ID token is decoded in the browser and used only as a game identity —
 nothing is sent anywhere, and stats live in your browser's localStorage.
 
+## Game modes
+
+- **Kick Off** — quick match, any nation vs any nation.
+- **World Cup** — pick your home country and lead it through a full 32-team
+  tournament: seeded group-stage draw, 3 group matches, then R16 → QF → SF → Final.
+  Every other fixture is simulated from team ratings; drawn knockout ties go to
+  penalties. Win it for a huge coin/gem reward. Tournament progress is saved.
+- **Penalty Shootout** — best-of-five from the spot: aim with a moving reticle
+  when shooting, pick your dive when keeping.
+
+## Coins, gems, quests & the store
+
+- **🪙 Coins** are earned from every match (result + goals) and from quests.
+- **💎 Gems** are the premium currency: earn them from quests, the (demo)
+  rewarded ad, or (demo) gem-pack purchases.
+- **Quests** — 3 daily quests that reset each day plus 7 career quests
+  (hat-tricks, shootout wins, winning the World Cup…), each paying coins/gems.
+- **Store** — gem packs, gems→coins exchange, one-match boosts (Team Talk +3 OVR,
+  Rocket Boots +12% speed, Precision shooting) selectable on the match-up screen,
+  and permanent cosmetics (Golden Ball, Mega Fireworks).
+
+### About the in-app purchases and ads (please read)
+
+Purchases and rewarded ads run in **demo mode** — clearly labelled, no real money
+moves and no real ads load. Real revenue requires accounts only you can create:
+a payment provider (Stripe, or an app store's billing if you wrap the game as an
+app) and an ad network (e.g. AdMob/AdSense) tied to your identity and bank
+account. The integration points are marked with `MONETIZATION NOTE` /
+`PRODUCTION:` comments at the top of `js/economy.js` — plug the SDKs in there
+and grant the gems in their verified success callbacks.
+
+### About player likenesses
+
+Real players' names, faces and bodies are licensed (FIFPro/club deals), so they
+can't be shipped in this game. Instead every nation gets a deterministic
+generated squad with region-styled names and visually varied players — heights,
+builds, skin tones, hairstyles, boots and shirt numbers are all generated
+per player.
+
 ## Features
 
 - **All 211 FIFA member nations** with flags, confederations, and realistic team ratings
@@ -76,9 +115,14 @@ automatically to the player nearest the ball.
 ## Project layout
 
 ```
-index.html    UI screens (nation select, match-up, HUD, full time) and styles
-js/data.js    All 211 nations + procedural squad generation
-js/game.js    Three.js match engine: rendering, physics, AI, input, audio
+index.html      UI screens (hub, nation select, match-up, World Cup, quests,
+                store, HUD, full time) and styles
+js/data.js      All 211 nations + procedural squad generation
+js/economy.js   Coins & gems, quests, store, demo IAP/ads, screen navigation
+js/auth.js      Login with Google (GIS) + guest profiles + career stats
+js/worldcup.js  32-team World Cup: seeded draw, groups, knockout, simulation
+js/game.js      Three.js match engine: rendering, physics, AI, penalties,
+                confetti, input, audio
 lib/three.min.js  Three.js r160 (vendored, so the game works offline)
 ```
 

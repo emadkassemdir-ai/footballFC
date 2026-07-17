@@ -94,11 +94,10 @@ const Auth = (() => {
 
   return { loadProfile, saveProfile, signOut, current, getStats, recordResult, initGoogle };
 })();
+window.Auth = Auth;
 
 /* ---- login screen & profile chip wiring ---- */
 (() => {
-  const loginScreen = document.getElementById('login');
-  const menuScreen = document.getElementById('menu');
   const statusEl = document.getElementById('loginStatus');
   const slotEl = document.getElementById('gbtnSlot');
   const chip = document.getElementById('profileChip');
@@ -121,18 +120,13 @@ const Auth = (() => {
     chip.innerHTML = chipHTML(p, Auth.getStats());
     document.getElementById('signOutBtn').onclick = () => {
       Auth.signOut();
-      menuScreen.classList.add('hidden');
-      const matchup = document.getElementById('matchup'), end = document.getElementById('endScreen');
-      matchup.classList.add('hidden'); end.classList.add('hidden');
       chip.classList.add('hidden');
-      loginScreen.classList.remove('hidden');
+      showScreen('login');
     };
   };
 
   function enterGame(){
-    loginScreen.classList.add('hidden');
-    menuScreen.classList.remove('hidden');
-    window.updateProfileChip();
+    showScreen('hub');
   }
 
   document.getElementById('guestBtn').onclick = () => {
@@ -143,8 +137,7 @@ const Auth = (() => {
   if (Auth.loadProfile()){
     enterGame();
   } else {
-    loginScreen.classList.remove('hidden');
-    menuScreen.classList.add('hidden');
+    showScreen('login');
   }
   Auth.initGoogle(enterGame, statusEl, slotEl);
 })();
