@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>World Football 3D — 211 Nations</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>⚽</text></svg>">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { height: 100%; overflow: hidden; background: #06121f;
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; color: #eef4fb;
+    -webkit-user-select: none; user-select: none; }
+  #app { position: relative; width: 100%; height: 100%; }
+  canvas#game { display: block; width: 100%; height: 100%; }
+
+  .screen { position: absolute; inset: 0; display: flex; flex-direction: column;
+    align-items: center; overflow: hidden; z-index: 20;
+    background: radial-gradient(1200px 700px at 50% -10%, #12395e 0%, #081a2c 55%, #050e18 100%); }
+  .hidden { display: none !important; }
+
+  .title { margin-top: 26px; font-size: clamp(26px, 5vw, 46px); font-weight: 900;
+    letter-spacing: 2px; text-transform: uppercase;
+    background: linear-gradient(90deg, #6be585, #3bb2f6 60%, #e8f6ff);
+    -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+  .subtitle { margin-top: 4px; color: #9fc2e0; font-size: clamp(12px, 2vw, 15px); letter-spacing: 1px; }
+
+  .stage-label { margin: 14px 0 8px; font-size: 17px; font-weight: 700; color: #ffd75e; letter-spacing: 1px; }
+
+  .filters { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin: 6px 12px; }
+  .filters button { background: #10283f; color: #bcd6ee; border: 1px solid #1f4568;
+    padding: 6px 14px; border-radius: 20px; cursor: pointer; font-size: 12.5px; font-weight: 600; }
+  .filters button.active { background: #2f9e57; border-color: #45d97e; color: #fff; }
+  #search { margin-top: 6px; width: min(420px, 84vw); padding: 9px 16px; border-radius: 22px;
+    border: 1px solid #22496e; background: #0b2036; color: #eef4fb; font-size: 14px; outline: none; }
+  #search::placeholder { color: #5d83a6; }
+
+  .grid { margin-top: 12px; padding: 4px 16px 30px; width: min(1080px, 96vw); flex: 1;
+    overflow-y: auto; display: grid; gap: 10px;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+  .card { background: linear-gradient(160deg, #0e2c49, #0a1e33); border: 1px solid #1d3f60;
+    border-radius: 12px; padding: 10px 8px; text-align: center; cursor: pointer;
+    transition: transform .12s, border-color .12s; }
+  .card:hover { transform: translateY(-3px); border-color: #45d97e; }
+  .card .flag { font-size: 34px; line-height: 1.15; }
+  .card .cname { font-size: 13px; font-weight: 700; margin-top: 4px; min-height: 2.2em;
+    display: flex; align-items: center; justify-content: center; }
+  .card .crating { font-size: 12px; font-weight: 800; margin-top: 2px; }
+  .r-elite { color: #59f08c; } .r-good { color: #ffd75e; } .r-mid { color: #f6a25c; } .r-low { color: #9fb3c8; }
+  .card .cconf { font-size: 10px; color: #6f93b5; margin-top: 2px; letter-spacing: 1px; }
+
+  /* matchup screen */
+  #matchup { justify-content: flex-start; }
+  .vs-row { display: flex; align-items: center; justify-content: center; gap: clamp(10px, 4vw, 44px);
+    margin-top: 18px; width: 100%; }
+  .team-panel { width: min(380px, 42vw); background: #0b2036cc; border: 1px solid #1d3f60;
+    border-radius: 14px; padding: 12px; }
+  .team-head { display: flex; align-items: center; gap: 10px; justify-content: center; }
+  .team-head .flag { font-size: 40px; }
+  .team-head .tname { font-size: clamp(14px, 2.2vw, 20px); font-weight: 800; }
+  .team-head .tovr { font-size: 13px; font-weight: 800; }
+  .squad { margin-top: 10px; font-size: clamp(10px, 1.5vw, 12.5px); line-height: 1.75; color: #cfe3f5; }
+  .squad .srow { display: flex; justify-content: space-between; gap: 6px; }
+  .squad .pos { color: #ffd75e; width: 34px; font-weight: 700; flex: none; }
+  .squad .pn { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .squad .po { font-weight: 700; }
+  .vs-badge { font-size: clamp(22px, 4vw, 38px); font-weight: 900; color: #ff5470; }
+
+  .opt-row { display: flex; gap: 10px; margin-top: 16px; align-items: center; }
+  .opt-row .lbl { color: #9fc2e0; font-size: 13px; }
+  .opt-row button { background: #10283f; color: #bcd6ee; border: 1px solid #1f4568;
+    padding: 7px 14px; border-radius: 8px; cursor: pointer; font-weight: 700; }
+  .opt-row button.active { background: #2f9e57; border-color: #45d97e; color: #fff; }
+
+  .big-btn { margin-top: 18px; margin-bottom: 24px; font-size: 20px; font-weight: 900; letter-spacing: 2px;
+    padding: 14px 54px; border: none; border-radius: 40px; cursor: pointer; color: #04220e;
+    background: linear-gradient(90deg, #59f08c, #2fd672); box-shadow: 0 6px 28px #2fd67255; }
+  .big-btn:hover { filter: brightness(1.08); }
+  .ghost-btn { background: none; border: 1px solid #33628c; color: #9fc2e0; padding: 8px 22px;
+    border-radius: 24px; cursor: pointer; font-size: 13px; margin-bottom: 10px; }
+
+  /* HUD */
+  #hud { position: absolute; inset: 0; pointer-events: none; z-index: 10; }
+  #scoreboard { position: absolute; top: 12px; left: 50%; transform: translateX(-50%);
+    display: flex; align-items: stretch; border-radius: 10px; overflow: hidden;
+    box-shadow: 0 4px 18px #0009; font-weight: 800; font-size: 16px; }
+  #scoreboard .sb-team { display: flex; align-items: center; gap: 7px; padding: 7px 12px; background: #0d2338ee; }
+  #scoreboard .sb-kit { width: 12px; height: 12px; border-radius: 3px; border: 1px solid #fff5; }
+  #scoreboard .sb-score { background: #071523ee; padding: 7px 13px; color: #ffd75e; display: flex; align-items: center; }
+  #clock { position: absolute; top: 58px; left: 50%; transform: translateX(-50%);
+    background: #071523cc; padding: 3px 14px; border-radius: 14px; font-weight: 700;
+    font-size: 14px; color: #9fe8b6; letter-spacing: 1px; }
+  #minimap { position: absolute; right: 14px; top: 14px; width: 168px; height: 112px;
+    background: #071523aa; border: 1px solid #ffffff22; border-radius: 8px; }
+  #hint { position: absolute; bottom: 14px; left: 50%; transform: translateX(-50%);
+    background: #071523bb; border-radius: 10px; padding: 8px 18px; font-size: 12.5px;
+    color: #bcd6ee; letter-spacing: .4px; transition: opacity 1s; white-space: nowrap; }
+  #banner { position: absolute; top: 32%; left: 0; right: 0; text-align: center;
+    font-size: clamp(40px, 9vw, 96px); font-weight: 900; letter-spacing: 6px; color: #ffd75e;
+    text-shadow: 0 4px 30px #000c, 0 0 60px #ffd75e66; opacity: 0; transform: scale(.6);
+    transition: opacity .25s, transform .25s; }
+  #banner.show { opacity: 1; transform: scale(1); }
+  #banner .sub { display: block; font-size: clamp(14px, 2.5vw, 22px); letter-spacing: 2px; color: #fff; margin-top: 6px; }
+
+  /* end screen */
+  #endScreen { background: #050e18ee; justify-content: center; }
+  #endScore { font-size: clamp(34px, 7vw, 64px); font-weight: 900; margin: 14px 0; }
+  #endResult { font-size: clamp(18px, 3.5vw, 30px); font-weight: 800; color: #ffd75e; letter-spacing: 2px; }
+  #endStats { color: #9fc2e0; margin-top: 8px; font-size: 14px; line-height: 1.9; text-align: center; }
+
+  /* touch controls */
+  body:not(.touch) .touch-only { display: none !important; }
+  #joyZone { position: absolute; left: 0; bottom: 0; width: 45%; height: 55%; z-index: 15; }
+  #joyBase { position: absolute; width: 110px; height: 110px; border-radius: 50%;
+    border: 2px solid #ffffff44; background: #ffffff0e; display: none; }
+  #joyKnob { position: absolute; width: 48px; height: 48px; border-radius: 50%;
+    background: #ffffff55; display: none; }
+  .abtn { position: absolute; z-index: 15; width: 74px; height: 74px; border-radius: 50%;
+    border: 2px solid #ffffff55; color: #fff; font-weight: 900; font-size: 15px;
+    display: flex; align-items: center; justify-content: center; letter-spacing: 1px; }
+  #btnShoot { right: 22px; bottom: 96px; background: #d9314bcc; }
+  #btnPass  { right: 108px; bottom: 26px; background: #2f7fd9cc; }
+</style>
+</head>
+<body>
+<div id="app">
+  <canvas id="game"></canvas>
+
+  <!-- HUD -->
+  <div id="hud" class="hidden">
+    <div id="scoreboard">
+      <div class="sb-team"><span class="sb-kit" id="sbKitH"></span><span id="sbNameH">HOM</span></div>
+      <div class="sb-score"><span id="sbScore">0 - 0</span></div>
+      <div class="sb-team"><span id="sbNameA">AWY</span><span class="sb-kit" id="sbKitA"></span></div>
+    </div>
+    <div id="clock">0'</div>
+    <canvas id="minimap" width="336" height="224"></canvas>
+    <div id="hint">MOVE: WASD / Arrows &nbsp;•&nbsp; PASS: Z or K &nbsp;•&nbsp; SHOOT: Space or X &nbsp;•&nbsp; SPRINT: Shift &nbsp;•&nbsp; PAUSE: P</div>
+    <div id="banner"><span id="bannerMain">GOAL!</span><span class="sub" id="bannerSub"></span></div>
+  </div>
+
+  <!-- touch controls -->
+  <div id="joyZone" class="touch-only"><div id="joyBase"></div><div id="joyKnob"></div></div>
+  <div id="btnShoot" class="abtn touch-only">SHOOT</div>
+  <div id="btnPass" class="abtn touch-only">PASS</div>
+
+  <!-- team select -->
+  <div id="menu" class="screen">
+    <div class="title">⚽ World Football 3D</div>
+    <div class="subtitle">EVERY NATION ON EARTH — ALL 211 FIFA COUNTRIES, FULL SQUADS</div>
+    <div class="stage-label" id="pickLabel">SELECT YOUR NATION</div>
+    <input id="search" type="text" placeholder="Search 211 nations…">
+    <div class="filters" id="confedFilters"></div>
+    <div class="grid" id="countryGrid"></div>
+  </div>
+
+  <!-- matchup -->
+  <div id="matchup" class="screen hidden">
+    <div class="title" style="margin-top:18px;">Match Day</div>
+    <div class="vs-row">
+      <div class="team-panel" id="panelHome"></div>
+      <div class="vs-badge">VS</div>
+      <div class="team-panel" id="panelAway"></div>
+    </div>
+    <div class="opt-row">
+      <span class="lbl">MATCH LENGTH</span>
+      <button data-len="180">3 MIN</button>
+      <button data-len="300" class="active">5 MIN</button>
+      <button data-len="480">8 MIN</button>
+    </div>
+    <button class="big-btn" id="kickoffBtn">KICK OFF</button>
+    <button class="ghost-btn" id="backBtn">← change teams</button>
+  </div>
+
+  <!-- full time -->
+  <div id="endScreen" class="screen hidden">
+    <div class="title" style="margin-top:0;">Full Time</div>
+    <div id="endResult"></div>
+    <div id="endScore"></div>
+    <div id="endStats"></div>
+    <button class="big-btn" id="rematchBtn">REMATCH</button>
+    <button class="ghost-btn" id="menuBtn">← main menu</button>
+  </div>
+</div>
+
+<script src="lib/three.min.js"></script>
+<script src="js/data.js"></script>
+<script src="js/game.js"></script>
+</body>
+</html>
