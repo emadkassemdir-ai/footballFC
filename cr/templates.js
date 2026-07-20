@@ -89,6 +89,151 @@ for i in range(10):
     ],
   },
   {
+    id: 'ts', emoji: '🔷', name: 'TypeScript',
+    desc: 'Compiled in-browser via Babel (needs internet)',
+    files: [
+      { name: 'main.ts', content: `// TypeScript — compiled in your browser, output in the CONSOLE pane
+interface Player {
+  name: string;
+  score: number;
+}
+
+const players: Player[] = [
+  { name: 'Ada', score: 92 },
+  { name: 'Linus', score: 87 },
+  { name: 'Grace', score: 95 },
+];
+
+const top = (list: Player[]): Player =>
+  list.reduce((a, b) => (b.score > a.score ? b : a));
+
+console.log('Top player:', top(players).name, 'with', top(players).score);
+players.forEach(p => console.log(\`\${p.name}: \${p.score}\`));` },
+    ],
+  },
+  {
+    id: 'react', emoji: '⚛️', name: 'React (JSX)',
+    desc: 'React 18 + Babel from CDN (needs internet)',
+    files: [
+      { name: 'app.jsx', content: `// React runs right here — render into <div id="root">
+const { useState } = React;
+
+function Counter() {
+  const [n, setN] = useState(0);
+  return (
+    <div style={{ fontFamily: 'system-ui', textAlign: 'center', marginTop: 40 }}>
+      <h1>⚛️ React in CodeRunner</h1>
+      <p style={{ fontSize: 40, margin: 10 }}>{n}</p>
+      <button onClick={() => { setN(n + 1); console.log('count:', n + 1); }}
+        style={{ fontSize: 18, padding: '10px 26px', borderRadius: 10, border: 'none',
+                 background: '#2563eb', color: '#fff', cursor: 'pointer' }}>
+        +1
+      </button>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<Counter />);` },
+    ],
+  },
+  {
+    id: 'lua', emoji: '🌙', name: 'Lua',
+    desc: 'Runs via Fengari (needs internet)',
+    files: [
+      { name: 'main.lua', content: `-- Lua — print() output shows in the CONSOLE pane
+print("Hello from Lua!")
+
+local function fib(n)
+  if n < 2 then return n end
+  return fib(n - 1) + fib(n - 2)
+end
+
+for i = 0, 9 do
+  print("fib(" .. i .. ") = " .. fib(i))
+end` },
+    ],
+  },
+  {
+    id: 'ruby', emoji: '💎', name: 'Ruby',
+    desc: 'Runs via ruby.wasm (large download, needs internet)',
+    files: [
+      { name: 'main.rb', content: `# Ruby — runs in your browser via ruby.wasm (first load is big!)
+puts "Hello from Ruby!"
+
+def fib(n)
+  n < 2 ? n : fib(n - 1) + fib(n - 2)
+end
+
+(0..9).each { |i| puts "fib(#{i}) = #{fib(i)}" }` },
+    ],
+  },
+  {
+    id: 'php', emoji: '🐘', name: 'PHP',
+    desc: 'Runs via php-wasm — output renders in the preview',
+    files: [
+      { name: 'index.php', content: `<?php
+// PHP — output renders straight into the preview via php-wasm
+echo "<h2>Hello from PHP!</h2>";
+
+function fib($n) {
+    return $n < 2 ? $n : fib($n - 1) + fib($n - 2);
+}
+
+echo "<ul>";
+for ($i = 0; $i < 10; $i++) {
+    echo "<li>fib($i) = " . fib($i) . "</li>";
+}
+echo "</ul>";` },
+    ],
+  },
+  {
+    id: 'sql', emoji: '🗄️', name: 'SQL (SQLite)',
+    desc: 'Real SQLite via sql.js — results render as tables',
+    files: [
+      { name: 'query.sql', content: `-- Real SQLite in your browser. Results render as tables in the preview.
+CREATE TABLE players (name TEXT, country TEXT, rating INTEGER);
+
+INSERT INTO players VALUES
+  ('Douglas Ferreira', 'Brazil', 95),
+  ('Adrien Mercier',   'France', 94),
+  ('Sota Ito',         'Japan',  89),
+  ('Sadio Traore',     'Senegal', 88);
+
+SELECT * FROM players ORDER BY rating DESC;
+
+SELECT country, MAX(rating) AS best FROM players GROUP BY country ORDER BY best DESC;` },
+    ],
+  },
+  {
+    id: 'md', emoji: '📝', name: 'Markdown',
+    desc: 'Rendered instantly, fully offline',
+    files: [
+      { name: 'notes.md', content: `# Markdown in CodeRunner 📝
+
+Write docs, notes or a README — it renders **live** in the preview, *offline*.
+
+## What works
+- Headings, **bold**, *italics*, \`inline code\`
+- Lists (like this one)
+- [Links](https://example.com)
+
+> Blockquotes too!
+
+\`\`\`
+code blocks
+render like this
+\`\`\`` },
+    ],
+  },
+  {
+    id: 'bf', emoji: '🤯', name: 'Brainfuck',
+    desc: 'Yes, really. Built-in interpreter, offline',
+    files: [
+      { name: 'main.bf', content: `Classic Hello World program (all other characters are comments)
+++++++++[>++++[>++>+++>+++>+<<<<-]>+>+>->>+[<]<-]>>.>---.+++++++..+++.>>.<-.<.+++.------.--------.>>+.>++.` },
+    ],
+  },
+  {
     id: 'game', emoji: '🎮', name: 'Canvas Game Starter',
     desc: 'A moving square you control with arrow keys',
     files: [
@@ -487,13 +632,20 @@ footer{text-align:center;color:#586380;padding:30px}` },
 /* generic per-language starters for "write X in <lang>" asks the brain can't template */
 const PRO_LANG_STARTERS = {
   python:     { file: 'main.py',  runs: true,  note: 'Python runs right here via Pyodide (needs internet).' },
+  typescript: { file: 'main.ts',  runs: true,  note: 'TypeScript compiles & runs right here via Babel (needs internet).' },
   javascript: { file: 'main.js',  runs: true,  note: 'JavaScript runs natively in the preview.' },
+  react:      { file: 'app.jsx',  runs: true,  note: 'React 18 runs right here (CDN, needs internet).' },
   html:       { file: 'index.html', runs: true, note: 'Runs live in the preview.' },
+  lua:        { file: 'main.lua', runs: true,  note: 'Lua runs right here via Fengari (needs internet).' },
+  ruby:       { file: 'main.rb',  runs: true,  note: 'Ruby runs right here via ruby.wasm (big first download, needs internet).' },
+  php:        { file: 'index.php', runs: true, note: 'PHP runs right here via php-wasm — output renders in the preview (needs internet).' },
+  sql:        { file: 'query.sql', runs: true, note: 'Real SQLite via sql.js — SELECT results render as tables (needs internet).' },
+  markdown:   { file: 'notes.md', runs: true,  note: 'Markdown renders instantly in the preview, fully offline.' },
+  brainfuck:  { file: 'main.bf',  runs: true,  note: 'Runs on the built-in interpreter, fully offline. Why? Because we can.' },
   java:       { file: 'Main.java', runs: false, note: 'Browsers can\'t run Java — download the file and run it with `javac Main.java && java Main`.' },
   'c++':      { file: 'main.cpp', runs: false, note: 'Browsers can\'t run C++ — download and build with `g++ main.cpp -o app`.' },
   c:          { file: 'main.c',   runs: false, note: 'Browsers can\'t run C — download and build with `gcc main.c -o app`.' },
   'c#':       { file: 'Program.cs', runs: false, note: 'Browsers can\'t run C# — download and run with `dotnet run`.' },
   go:         { file: 'main.go',  runs: false, note: 'Browsers can\'t run Go — download and run with `go run main.go`.' },
   rust:       { file: 'main.rs',  runs: false, note: 'Browsers can\'t run Rust — download and build with `rustc main.rs`.' },
-  ruby:       { file: 'main.rb',  runs: false, note: 'Browsers can\'t run Ruby — download and run with `ruby main.rb`.' },
 };

@@ -114,10 +114,19 @@ function genericLangProject(lang, prompt) {
   const header = {
     python: '# ', javascript: '// ', html: '<!-- ', java: '// ', 'c++': '// ',
     c: '// ', 'c#': '// ', go: '// ', rust: '// ', ruby: '# ',
+    typescript: '// ', react: '// ', lua: '-- ', php: '// ', sql: '-- ',
+    markdown: '', brainfuck: '',
   }[lang] || '// ';
   const bodies = {
     python: `${header}${prompt}\nprint("Hello from Python!")\n\nfor i in range(5):\n    print("count", i)`,
     javascript: `${header}${prompt}\nconsole.log('Hello from JavaScript!');\n\nfor (let i = 0; i < 5; i++) console.log('count', i);`,
+    typescript: `${header}${prompt}\nconst greet = (name: string): string => 'Hello, ' + name + '!';\nconsole.log(greet('TypeScript'));\n\nfor (let i = 0; i < 5; i++) console.log('count', i);`,
+    react: `${header}${prompt}\nfunction App() {\n  return <h1 style={{fontFamily:'system-ui',textAlign:'center',marginTop:60}}>⚛️ Hello from React!</h1>;\n}\nReactDOM.createRoot(document.getElementById('root')).render(<App />);`,
+    lua: `-- ${prompt}\nprint("Hello from Lua!")\nfor i = 1, 5 do print("count " .. i) end`,
+    php: `<?php\n// ${prompt}\necho "<h2>Hello from PHP!</h2>";\nfor ($i = 0; $i < 5; $i++) echo "<p>count $i</p>";`,
+    sql: `-- ${prompt}\nCREATE TABLE demo (id INTEGER, note TEXT);\nINSERT INTO demo VALUES (1, 'hello'), (2, 'from'), (3, 'SQLite');\nSELECT * FROM demo;`,
+    markdown: `# Hello 📝\n\n${prompt}\n\n- rendered **live**\n- fully *offline*`,
+    brainfuck: `${prompt}\n++++++++[>++++[>++>+++>+++>+<<<<-]>+>+>->>+[<]<-]>>.>---.+++++++..+++.>>.<-.<.+++.------.--------.>>+.>++.`,
     html: `<!DOCTYPE html>\n<html>\n<body>\n  <h1>Hello!</h1>\n  <p>${prompt}</p>\n</body>\n</html>`,
     java: `public class Main {\n    public static void main(String[] args) {\n        System.out.println("Hello from Java!");\n    }\n}`,
     'c++': `#include <iostream>\nint main() {\n    std::cout << "Hello from C++!" << std::endl;\n    return 0;\n}`,
@@ -154,7 +163,9 @@ function builtinBrain(prompt) {
 • snake game 🐍  • pong 🏓  • calculator 🧮
 • todo app ✅  • clock/stopwatch ⏰  • quiz ❓
 • fireworks ✨  • portfolio site 💼
-…plus starter files for python, java, c++, c#, go, rust, ruby.
+…and I can start files in 17 languages: python, typescript, react,
+lua, ruby, php, sql, markdown, brainfuck (all RUN in the preview!)
+plus java, c, c++, c#, go, rust to write & export.
 
 Say one of those — or paste a Claude API key in ⚙️ and I can build ANYTHING you describe.`;
 }

@@ -60,16 +60,17 @@ function openProject(p) {
 
 /* ================= files UI ================= */
 function fileIcon(name) {
-  if (name.endsWith('.html')) return '🌐';
-  if (name.endsWith('.css')) return '🎨';
-  if (name.endsWith('.js')) return '🟨';
-  if (name.endsWith('.py')) return '🐍';
-  if (name.endsWith('.md')) return '📄';
-  if (name.endsWith('.json')) return '🧾';
-  return '📄';
+  const ext = (name.split('.').pop() || '').toLowerCase();
+  const m = { html: '🌐', css: '🎨', js: '🟨', ts: '🔷', tsx: '⚛️', jsx: '⚛️', py: '🐍',
+    lua: '🌙', rb: '💎', php: '🐘', sql: '🗄️', md: '📝', json: '🧾', bf: '🤯',
+    java: '☕', cpp: '⚙️', c: '⚙️', cs: '🎯', go: '🐹', rs: '🦀' };
+  return m[ext] || '📄';
 }
 function langOf(name) {
-  const m = { html: 'HTML', css: 'CSS', js: 'JavaScript', py: 'Python', md: 'Markdown', json: 'JSON' };
+  const m = { html: 'HTML', css: 'CSS', js: 'JavaScript', ts: 'TypeScript', tsx: 'React TSX',
+    jsx: 'React JSX', py: 'Python', lua: 'Lua', rb: 'Ruby', php: 'PHP', sql: 'SQL',
+    md: 'Markdown', json: 'JSON', bf: 'Brainfuck', java: 'Java', cpp: 'C++', c: 'C',
+    cs: 'C#', go: 'Go', rs: 'Rust' };
   return m[(name.split('.').pop() || '').toLowerCase()] || 'text';
 }
 
@@ -168,9 +169,35 @@ function inlineAssets(html, files) {
   return out;
 }
 
+/* ---- language runtimes (loaded on demand from CDNs, like Pyodide) ---- */
+const CR_CDN = {
+  pyodide: 'https://cdn.jsdelivr.net/pyodide/v0.26.2/full/pyodide.js',
+  babel: 'https://cdn.jsdelivr.net/npm/@babel/standalone@7.24.7/babel.min.js',
+  react: 'https://cdn.jsdelivr.net/npm/react@18.3.1/umd/react.production.min.js',
+  reactDom: 'https://cdn.jsdelivr.net/npm/react-dom@18.3.1/umd/react-dom.production.min.js',
+  fengari: 'https://cdn.jsdelivr.net/npm/fengari-web@0.1.4/dist/fengari-web.js',
+  ruby: 'https://cdn.jsdelivr.net/npm/@ruby/3.3-wasm-wasi@2.6.2/dist/browser.script.iife.js',
+  phpTags: 'https://cdn.jsdelivr.net/npm/php-wasm/php-tags.jsdelivr.mjs',
+  sqljs: 'https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.2/sql-wasm.js',
+  sqlBase: 'https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.2/',
+};
+
+const escScript = (code) => code.replace(/<\/script/gi, '<\\/script');
+function runnerShell(hook, statusText, bodyExtra) {
+  return `<!DOCTYPE html><html><head>${hook}
+<style>body{background:#0d1117;color:#8b98a9;font-family:monospace;padding:20px;line-height:1.6}
+table{border-collapse:collapse;margin:10px 0}td,th{border:1px solid #2b3442;padding:5px 10px;color:#e6edf3}
+th{background:#161b22}</style></head><body>
+<div id="s">${statusText}</div>${bodyExtra || ''}`;
+}
+
 function buildRunnableHTML(files, opts) {
   const withHook = !(opts && opts.noHook);
-  const htmlFile = files.find(f => f.name === 'index.html') || files.find(f => f.name.endsWith('.html'));
+  const hook = withHook ? CR_CONSOLE_HOOK : '';
+  const find = (ext) => files.find(f => f.name.toLowerCase().endsWith(ext));
+
+  /* 1 — HTML project: inline linked css/js, run as a page */
+  const htmlFile = files.find(f => f.name === 'index.html') || find('.html');
   if (htmlFile) {
     let html = inlineAssets(htmlFile.content, files);
     if (withHook) {
@@ -180,39 +207,214 @@ function buildRunnableHTML(files, opts) {
     }
     return html;
   }
-  const pyFile = files.find(f => f.name.endsWith('.py'));
-  if (pyFile) {
-    return `<!DOCTYPE html><html><head>${withHook ? CR_CONSOLE_HOOK : ''}
-<style>body{background:#0d1117;color:#8b98a9;font-family:monospace;padding:20px}</style></head><body>
-<div id="s">🐍 Loading Python runtime (Pyodide, ~10 MB, needs internet)…</div>
-<script src="https://cdn.jsdelivr.net/pyodide/v0.26.2/full/pyodide.js"><\/script>
+
+  /* 2 — Python via Pyodide */
+  const py = find('.py');
+  if (py) {
+    return runnerShell(hook, '🐍 Loading Python runtime (Pyodide, needs internet)…') +
+`<script src="${CR_CDN.pyodide}"><\/script>
 <script>
 (async () => {
   const s = document.getElementById('s');
   try {
     if (typeof loadPyodide === 'undefined') throw new Error('Pyodide failed to load — are you online?');
-    const py = await loadPyodide();
-    py.setStdout({ batched: (t) => console.log(t) });
-    py.setStderr({ batched: (t) => console.error(t) });
-    s.textContent = '🐍 Running ' + ${JSON.stringify(pyFile.name)} + ' — output is in the CONSOLE pane.';
-    await py.runPythonAsync(${JSON.stringify(pyFile.content)});
+    const pyo = await loadPyodide();
+    pyo.setStdout({ batched: (t) => console.log(t) });
+    pyo.setStderr({ batched: (t) => console.error(t) });
+    s.textContent = '🐍 Running ${py.name} — output is in the CONSOLE pane.';
+    await pyo.runPythonAsync(${JSON.stringify(py.content)});
     s.textContent += ' ✓ done';
   } catch (e) { console.error(String(e)); s.textContent = '❌ ' + e.message; }
 })();
 <\/script></body></html>`;
   }
+
+  /* 3 — React (JSX/TSX) via Babel standalone + React UMD */
+  const jsx = find('.jsx') || find('.tsx');
+  if (jsx) {
+    const isTS = jsx.name.endsWith('.tsx');
+    return runnerShell(hook, '⚛️ Loading React + Babel (needs internet)…', '<div id="root"></div>') +
+`<script src="${CR_CDN.react}"><\/script>
+<script src="${CR_CDN.reactDom}"><\/script>
+<script src="${CR_CDN.babel}"><\/script>
+<script>
+try {
+  if (typeof Babel === 'undefined' || typeof React === 'undefined') throw new Error('CDN load failed — are you online?');
+  const out = Babel.transform(${JSON.stringify(jsx.content)},
+    { presets: [${isTS ? "['typescript', {isTSX: true, allExtensions: true}], " : ''}'react'], filename: '${jsx.name}' }).code;
+  document.getElementById('s').textContent = '⚛️ ${jsx.name} running — render into <div id="root">.';
+  (new Function(out))();
+} catch (e) { console.error(e.message); document.getElementById('s').textContent = '❌ ' + e.message; }
+<\/script></body></html>`;
+  }
+
+  /* 4 — TypeScript via Babel standalone */
+  const ts = find('.ts');
+  if (ts) {
+    return runnerShell(hook, '🔷 Loading TypeScript compiler (needs internet)…') +
+`<script src="${CR_CDN.babel}"><\/script>
+<script>
+try {
+  if (typeof Babel === 'undefined') throw new Error('Babel failed to load — are you online?');
+  const out = Babel.transform(${JSON.stringify(ts.content)}, { presets: ['typescript'], filename: '${ts.name}' }).code;
+  document.getElementById('s').textContent = '🔷 ${ts.name} compiled & running — output in the CONSOLE pane.';
+  (new Function(out))();
+} catch (e) { console.error(e.message); document.getElementById('s').textContent = '❌ ' + e.message; }
+<\/script></body></html>`;
+  }
+
+  /* 5 — Lua via Fengari */
+  const lua = find('.lua');
+  if (lua) {
+    return runnerShell(hook, '🌙 Loading Lua runtime (Fengari, needs internet)…') +
+`<script src="${CR_CDN.fengari}"><\/script>
+<script>
+if (typeof fengari === 'undefined') { console.error('Fengari failed to load — are you online?'); document.getElementById('s').textContent = '❌ Lua runtime unavailable offline.'; }
+else document.getElementById('s').textContent = '🌙 ${lua.name} running — print() output is in the CONSOLE pane.';
+<\/script>
+<script type="application/lua">
+${escScript(lua.content)}
+<\/script></body></html>`;
+  }
+
+  /* 6 — Ruby via ruby.wasm */
+  const rb = find('.rb');
+  if (rb) {
+    return runnerShell(hook, '💎 Loading Ruby runtime (ruby.wasm ~25 MB first time, needs internet)…') +
+`<script>
+setTimeout(() => { if (!window.__rbStarted) document.getElementById('s').textContent = '💎 Still loading Ruby… (large runtime)'; }, 4000);
+window.addEventListener('error', () => {}, true);
+<\/script>
+<script src="${CR_CDN.ruby}"><\/script>
+<script type="text/ruby">
+${escScript(rb.content)}
+<\/script>
+<script>
+window.__rbStarted = true;
+document.getElementById('s').textContent = '💎 ${rb.name} — puts output appears in the CONSOLE pane once Ruby boots.';
+<\/script></body></html>`;
+  }
+
+  /* 7 — PHP via php-wasm (output renders into the page) */
+  const php = find('.php');
+  if (php) {
+    return runnerShell(hook, '🐘 Loading PHP runtime (php-wasm, needs internet)… output renders below:') +
+`<script async type="module" src="${CR_CDN.phpTags}"><\/script>
+<script type="text/php">
+${escScript(php.content.includes('<?php') ? php.content : '<?php\n' + php.content)}
+<\/script></body></html>`;
+  }
+
+  /* 8 — SQL via sql.js (SQLite): runs statements, renders result tables */
+  const sql = find('.sql');
+  if (sql) {
+    return runnerShell(hook, '🗄️ Loading SQLite (sql.js, needs internet)…', '<div id="out"></div>') +
+`<script src="${CR_CDN.sqljs}"><\/script>
+<script>
+(async () => {
+  const s = document.getElementById('s'), out = document.getElementById('out');
+  try {
+    if (typeof initSqlJs === 'undefined') throw new Error('sql.js failed to load — are you online?');
+    const SQL = await initSqlJs({ locateFile: f => '${CR_CDN.sqlBase}' + f });
+    const db = new SQL.Database();
+    const results = db.exec(${JSON.stringify(sql.content)});
+    s.textContent = '🗄️ ${sql.name} executed — ' + results.length + ' result set(s):';
+    if (!results.length) out.innerHTML = '<i>(statements ran, nothing to display — add a SELECT!)</i>';
+    for (const r of results) {
+      console.log(r.columns.join(' | '));
+      r.values.forEach(v => console.log(v.join(' | ')));
+      const t = document.createElement('table');
+      t.innerHTML = '<tr>' + r.columns.map(c => '<th>' + c + '</th>').join('') + '</tr>' +
+        r.values.map(v => '<tr>' + v.map(x => '<td>' + String(x) + '</td>').join('') + '</tr>').join('');
+      out.appendChild(t);
+    }
+  } catch (e) { console.error(String(e.message || e)); s.textContent = '❌ ' + (e.message || e); }
+})();
+<\/script></body></html>`;
+  }
+
+  /* 9 — Markdown: rendered offline with a tiny built-in parser */
+  const md = find('.md');
+  if (md) {
+    return `<!DOCTYPE html><html><head>${hook}
+<style>body{background:#fff;color:#1c2430;font-family:system-ui;max-width:720px;margin:30px auto;padding:0 22px;line-height:1.65}
+h1,h2,h3{color:#111}code{background:#f0f2f6;padding:2px 6px;border-radius:5px;font-family:monospace}
+pre{background:#0d1117;color:#e6edf3;padding:14px;border-radius:10px;overflow-x:auto}pre code{background:none;color:inherit}
+a{color:#2563eb}blockquote{border-left:4px solid #cbd5e1;margin:0;padding:4px 14px;color:#475569}</style>
+</head><body><div id="doc"></div>
+<script>
+const SRC = ${JSON.stringify(md.content)};
+function mdToHtml(src) {
+  const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+  const blocks = src.split(/\\n{2,}/);
+  return blocks.map(b => {
+    if (/^\`\`\`/.test(b)) return '<pre><code>' + esc(b.replace(/^\`\`\`\\w*\\n?/, '').replace(/\`\`\`\\s*$/, '')) + '</code></pre>';
+    let h = esc(b);
+    h = h.replace(/^###### (.*)$/gm, '<h6>$1</h6>').replace(/^##### (.*)$/gm, '<h5>$1</h5>')
+         .replace(/^#### (.*)$/gm, '<h4>$1</h4>').replace(/^### (.*)$/gm, '<h3>$1</h3>')
+         .replace(/^## (.*)$/gm, '<h2>$1</h2>').replace(/^# (.*)$/gm, '<h1>$1</h1>');
+    h = h.replace(/\\*\\*([^*]+)\\*\\*/g, '<b>$1</b>').replace(/\\*([^*]+)\\*/g, '<i>$1</i>')
+         .replace(/\`([^\`]+)\`/g, '<code>$1</code>')
+         .replace(/\\[([^\\]]+)\\]\\(([^)]+)\\)/g, '<a href="$2" target="_blank">$1</a>');
+    if (/^&gt; /m.test(h)) return '<blockquote>' + h.replace(/^&gt; /gm, '') + '</blockquote>';
+    if (/^[-*] /m.test(h)) return '<ul>' + h.split(/\\n/).map(l => l.replace(/^[-*] (.*)$/, '<li>$1</li>')).join('') + '</ul>';
+    if (/^\\d+\\. /m.test(h)) return '<ol>' + h.split(/\\n/).map(l => l.replace(/^\\d+\\. (.*)$/, '<li>$1</li>')).join('') + '</ol>';
+    if (/^<h\\d/.test(h)) return h;
+    return '<p>' + h.replace(/\\n/g, '<br>') + '</p>';
+  }).join('\\n');
+}
+document.getElementById('doc').innerHTML = mdToHtml(SRC);
+console.log('markdown rendered:', SRC.length, 'chars');
+<\/script></body></html>`;
+  }
+
+  /* 10 — Brainfuck: tiny built-in interpreter, fully offline */
+  const bf = find('.bf') || find('.b');
+  if (bf) {
+    return runnerShell(hook, '🤯 Running Brainfuck…', '<pre id="out" style="color:#4dd97e;font-size:16px"></pre>') +
+`<script>
+try {
+  const code = ${JSON.stringify(bf.content)}.replace(/[^><+\\-.,\\[\\]]/g, '');
+  const mem = new Uint8Array(30000);
+  let p = 0, i = 0, out = '', steps = 0;
+  const jump = {}, stack = [];
+  for (let k = 0; k < code.length; k++) {
+    if (code[k] === '[') stack.push(k);
+    if (code[k] === ']') { const s2 = stack.pop(); jump[s2] = k; jump[k] = s2; }
+  }
+  while (i < code.length && ++steps < 5e6) {
+    const c = code[i];
+    if (c === '>') p = (p + 1) % 30000;
+    else if (c === '<') p = (p + 29999) % 30000;
+    else if (c === '+') mem[p]++;
+    else if (c === '-') mem[p]--;
+    else if (c === '.') out += String.fromCharCode(mem[p]);
+    else if (c === '[' && !mem[p]) i = jump[i];
+    else if (c === ']' && mem[p]) i = jump[i];
+    i++;
+  }
+  document.getElementById('out').textContent = out || '(no output)';
+  document.getElementById('s').textContent = '🤯 Brainfuck finished in ' + steps + ' steps:';
+  console.log('bf output:', out);
+} catch (e) { console.error(e.message); }
+<\/script></body></html>`;
+  }
+
+  /* 11 — plain JS files */
   const jsFiles = files.filter(f => f.name.endsWith('.js'));
   if (jsFiles.length) {
-    return `<!DOCTYPE html><html><head>${withHook ? CR_CONSOLE_HOOK : ''}
-<style>body{background:#0d1117;color:#8b98a9;font-family:monospace;padding:20px}</style></head><body>
-<div>🟨 JavaScript running — output is in the CONSOLE pane.</div>
-${jsFiles.map(f => `<script>\n${f.content}\n<\/script>`).join('\n')}
-</body></html>`;
+    return runnerShell(hook, '🟨 JavaScript running — output is in the CONSOLE pane.') +
+      jsFiles.map(f => `<script>\n${escScript(f.content)}\n<\/script>`).join('\n') + '</body></html>';
   }
+
+  /* 12 — anything else: show source, explain how to run it */
   const any = files[0];
-  return `<!DOCTYPE html><html><head>${withHook ? CR_CONSOLE_HOOK : ''}</head>
+  const lang = any ? langOf(any.name) : '';
+  const dl = any && ['Java', 'C++', 'C', 'C#', 'Go', 'Rust'].includes(lang);
+  return `<!DOCTYPE html><html><head>${hook}</head>
 <body style="background:#0d1117;color:#e6edf3;font-family:monospace;padding:20px;white-space:pre-wrap">${
-    any ? any.content.replace(/&/g, '&amp;').replace(/</g, '&lt;') : 'No files yet — create one!'}</body></html>`;
+    any ? (dl ? '⬇️ ' + lang + ' can\'t run inside a browser — use 📦 Export to download and build it locally.\n\n' : '') +
+      any.content.replace(/&/g, '&amp;').replace(/</g, '&lt;') : 'No files yet — create one!'}</body></html>`;
 }
 
 function runProject() {

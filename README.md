@@ -15,9 +15,24 @@ Open `index.html` and you're coding.
   inlined by filename) and executed in a sandboxed preview, with a real
   **console pane** capturing `console.log/warn/error` and runtime errors from
   your code.
-  - HTML/CSS/JS run natively. **Python** runs via Pyodide (needs internet).
-    Other languages (Java, C++, C#, Go, Rust, Ruby…) can be written and
-    exported, but browsers can't execute them — CodeRunner says so honestly.
+- **12 runnable languages** (runtimes load on demand from CDNs, so most need
+  internet the first time):
+  | Language | How it runs |
+  |---|---|
+  | HTML / CSS / JavaScript | natively, offline |
+  | TypeScript | compiled in-browser (Babel) |
+  | React JSX / TSX | React 18 + Babel from CDN, renders into `#root` |
+  | Python | Pyodide (CPython in WebAssembly) |
+  | Lua | Fengari |
+  | Ruby | ruby.wasm |
+  | PHP | php-wasm (output renders into the preview) |
+  | SQL | sql.js — real SQLite, SELECT results render as tables |
+  | Markdown | built-in renderer, offline |
+  | Brainfuck | built-in interpreter, offline 🤯 |
+
+  Java, C, C++, C#, Go and Rust can be **written and exported** with starter
+  files, but browsers genuinely can't execute them — CodeRunner says so
+  honestly and gives you the exact build command instead.
 - **🤖 Pro Runner** — the robot in the sidebar that writes code *and runs it for you*:
   - **Built-in brain** (offline, instant): ask for a snake game, pong,
     calculator, todo app, clock, quiz, fireworks, portfolio site… it writes the
