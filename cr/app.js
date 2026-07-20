@@ -62,15 +62,15 @@ function openProject(p) {
 function fileIcon(name) {
   const ext = (name.split('.').pop() || '').toLowerCase();
   const m = { html: '🌐', css: '🎨', js: '🟨', ts: '🔷', tsx: '⚛️', jsx: '⚛️', py: '🐍',
-    lua: '🌙', rb: '💎', php: '🐘', sql: '🗄️', md: '📝', json: '🧾', bf: '🤯',
+    gm: '🎮', lua: '🌙', rb: '💎', php: '🐘', sql: '🗄️', md: '📝', json: '🧾', bf: '🤯',
     java: '☕', cpp: '⚙️', c: '⚙️', cs: '🎯', go: '🐹', rs: '🦀' };
   return m[ext] || '📄';
 }
 function langOf(name) {
   const m = { html: 'HTML', css: 'CSS', js: 'JavaScript', ts: 'TypeScript', tsx: 'React TSX',
-    jsx: 'React JSX', py: 'Python', lua: 'Lua', rb: 'Ruby', php: 'PHP', sql: 'SQL',
-    md: 'Markdown', json: 'JSON', bf: 'Brainfuck', java: 'Java', cpp: 'C++', c: 'C',
-    cs: 'C#', go: 'Go', rs: 'Rust' };
+    jsx: 'React JSX', py: 'Python', gm: 'GameLang 🎮', lua: 'Lua', rb: 'Ruby', php: 'PHP',
+    sql: 'SQL', md: 'Markdown', json: 'JSON', bf: 'Brainfuck', java: 'Java', cpp: 'C++',
+    c: 'C', cs: 'C#', go: 'Go', rs: 'Rust' };
   return m[(name.split('.').pop() || '').toLowerCase()] || 'text';
 }
 
@@ -208,7 +208,35 @@ function buildRunnableHTML(files, opts) {
     return html;
   }
 
-  /* 2 — Python via Pyodide */
+  /* 2 — GameLang (.gm): the language that understands games */
+  const gm = find('.gm');
+  if (gm) {
+    const base = new URL('.', location.href).href;
+    return `<!DOCTYPE html><html><head>${hook}<base href="${base}">
+<style>html,body{margin:0;height:100%;overflow:hidden;background:#0d1117;font-family:system-ui}
+#gmMount canvas{display:block}
+#gmTitle{position:fixed;top:10px;left:14px;color:#fff;font-weight:800;font-size:15px;text-shadow:0 2px 6px #000a;z-index:5}
+#gmHud{position:fixed;top:10px;right:14px;color:#fff;font-weight:800;font-size:18px;text-shadow:0 2px 6px #000a;z-index:5}
+#gmBanner{display:none;position:fixed;top:36%;left:0;right:0;text-align:center;font-size:44px;font-weight:900;color:#ffd75e;text-shadow:0 4px 20px #000;z-index:6}
+#gmHelp{position:fixed;bottom:10px;left:0;right:0;text-align:center;color:#ffffffaa;font-size:12px;z-index:5}
+</style></head><body>
+<div id="gmMount"></div><div id="gmTitle"></div><div id="gmHud"></div><div id="gmBanner"></div>
+<div id="gmHelp">WASD / arrows to move · SPACE to jump or shoot · click the preview first!</div>
+<script src="game/lib/three.min.js"><\/script>
+<script src="cr/gamelang.js"><\/script>
+<script>
+try {
+  if (typeof THREE === 'undefined') throw new Error('3D engine failed to load (three.min.js)');
+  if (typeof GameLang === 'undefined') throw new Error('GameLang runtime failed to load');
+  GameLang.run(${JSON.stringify(gm.content)});
+} catch (e) {
+  console.error('GameLang: ' + e.message);
+  document.body.innerHTML = '<pre style="color:#ff5470;padding:20px;font-family:monospace">GameLang: ' + e.message + '</pre>';
+}
+<\/script></body></html>`;
+  }
+
+  /* 3 — Python via Pyodide */
   const py = find('.py');
   if (py) {
     return runnerShell(hook, '🐍 Loading Python runtime (Pyodide, needs internet)…') +

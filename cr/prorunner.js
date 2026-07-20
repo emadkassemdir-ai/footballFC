@@ -22,6 +22,12 @@ Rules for generated code:
 - No external libraries, CDNs, network calls or build steps — everything must run offline in an iframe.
 - Games: use <canvas>, requestAnimationFrame, keyboard controls; make them genuinely playable.
 - Use console.log for helpful runtime feedback.
+CodeRunner also ships GameLang (.gm) — a declarative game language with a built-in 3D engine.
+A .gm file is lines of "key = value". "game: racing|obby|shooter|soccer|collector" generates a whole
+playable 3D game; keys like playerspeed, playercolor, jumpheight, gravity, coins, enemies, enemyspeed,
+skycolor, groundcolor, night, laps, bots, multiplayer (same-keyboard) all just work, including indexed
+forms like enemy1color. For 3D-game requests, a single .gm file is often the best answer.
+
 If the user asks a question that needs no code, answer it and return an empty files array.
 Keep "reply" short, friendly and concrete (1-3 sentences).`;
 
@@ -118,6 +124,8 @@ function genericLangProject(lang, prompt) {
     markdown: '', brainfuck: '',
   }[lang] || '// ';
   const bodies = {
+    gamelang: GM_COLLECTOR,
+    game: GM_COLLECTOR,
     python: `${header}${prompt}\nprint("Hello from Python!")\n\nfor i in range(5):\n    print("count", i)`,
     javascript: `${header}${prompt}\nconsole.log('Hello from JavaScript!');\n\nfor (let i = 0; i < 5; i++) console.log('count', i);`,
     typescript: `${header}${prompt}\nconst greet = (name: string): string => 'Hello, ' + name + '!';\nconsole.log(greet('TypeScript'));\n\nfor (let i = 0; i < 5; i++) console.log('count', i);`,

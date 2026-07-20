@@ -15,8 +15,37 @@ Open `index.html` and you're coding.
   inlined by filename) and executed in a sandboxed preview, with a real
   **console pane** capturing `console.log/warn/error` and runtime errors from
   your code.
-- **12 runnable languages** (runtimes load on demand from CDNs, so most need
-  internet the first time):
+- **🎮 GameLang (`.gm`) — CodeRunner's own language that understands games.**
+  No definitions, no imports, no boilerplate: the engine ships with a huge
+  built-in vocabulary of game concepts, so `playerspeed = 12` just works and
+  `game: racing` generates an entire playable 3D game (built on Three.js,
+  runs offline).
+  - **Game types:** `racing` (laps, AI rivals, same-keyboard multiplayer),
+    `obby` (roblox-style obstacle course with blocky avatar, lava,
+    checkpoints), `shooter`, `soccer`, `collector`, `platformer`.
+  - **Effectively unlimited variables:** ~25 entities × ~25 properties ×
+    synonyms × indexes all resolve — `playerspeed`, `herospeed`,
+    `zombiecolor`, `enemy3size`, `jumpheight`, `gravity`, `skycolor`,
+    `fogdensity`, `camerazoom`, `ballspeed`, `lapcount`, `bots`… plus color
+    words (`neon blue`, `dark red`, `sunset`, `rainbow`), plurals, and
+    `spawn 12 enemies` style commands. Unknown lines are ignored gracefully.
+  - **Honesty:** `multiplayer = on` gives real same-keyboard 2-player;
+    true online multiplayer needs a game server, and GameLang says so.
+
+  ```gm
+  title = Turbo GP
+  game: racing
+  carcolor = red
+  carspeed = 30
+  laps = 3
+  bots = 4
+  night = on
+  multiplayer = on
+  ```
+  …is a complete 3D racing game.
+
+- **12 more runnable languages** (runtimes load on demand from CDNs, so most
+  need internet the first time):
   | Language | How it runs |
   |---|---|
   | HTML / CSS / JavaScript | natively, offline |
@@ -72,6 +101,7 @@ cr/templates.js   Starter templates + Pro Runner's built-in brain library
 cr/prorunner.js   Pro Runner chat: built-in brain + optional Claude API mode
 cr/projects.js    Publish, share-links (#p=), Online Projects gallery
 cr/export.js      ZIP writer + Standalone HTML / Web / iOS / Android exports
+cr/gamelang.js    GameLang (.gm): parser + Three.js game engine (6 game types)
 game/             ⚽ World Football 3D — full 3D football game (showcase
                   project; own README inside)
 ```

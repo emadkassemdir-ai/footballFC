@@ -16,8 +16,83 @@ const CR_CONSOLE_HOOK = `<script>
 })();
 <\/script>`;
 
+/* ---------- GameLang example programs ---------- */
+const GM_COLLECTOR = `# GameLang 🎮 — the coding language that understands games.
+# No definitions, no imports, no boilerplate. Every game concept just works.
+
+title = Crystal Rush
+game: collector
+
+playerspeed = 12
+playercolor = neon blue
+jumpheight = 11
+
+coins = 12
+coincolor = gold
+enemies = 4
+enemyspeed = 5
+enemy1color = purple
+enemy1size = 1.6
+
+skycolor = sunset
+groundcolor = grass
+
+# Try changing "game:" to racing, obby, shooter or soccer and hit Run!
+# GameLang understands thousands of names: herospeed, zombiecolor,
+# ballspeed, camerazoom, fogdensity, gravity, aidrivers, lapcount...`;
+
+const GM_RACING = `# GameLang racing — a whole 3D racing game, zero boilerplate 🏁
+title = Turbo GP
+game: racing
+
+carcolor = red
+carspeed = 30
+steering = 2.6
+laps = 3
+
+bots = 4
+aispeed = 24
+
+night = on
+trackcolor = dark gray
+
+# multiplayer = on gives Player 2 the arrow keys (same keyboard).
+# True online multiplayer needs a game server — that part no browser can fake.
+multiplayer = on`;
+
+const GM_OBBY = `# GameLang obby — a roblox-style 3D obstacle course 🧗
+title = Mega Obby
+game: obby
+
+platforms = 20
+platformgap = 5.4
+jumpheight = 12
+playerspeed = 9
+playercolor = yellow
+
+lavacolor = lava
+gravity = 26
+skycolor = purple
+
+# fall = respawn at your last checkpoint (every 4th platform)`;
+
 /* ---------- new-project starter templates ---------- */
 const CR_STARTERS = [
+  {
+    id: 'gm', emoji: '🎮', name: 'GameLang (.gm)',
+    desc: 'The language that understands games — 3D, zero boilerplate',
+    files: [{ name: 'main.gm', content: GM_COLLECTOR }],
+  },
+  {
+    id: 'gmracing', emoji: '🏁', name: 'GameLang: Racing',
+    desc: 'A full 3D racing game in 12 lines',
+    files: [{ name: 'race.gm', content: GM_RACING }],
+  },
+  {
+    id: 'gmobby', emoji: '🧗', name: 'GameLang: Obby',
+    desc: 'Roblox-style obstacle course in 10 lines',
+    files: [{ name: 'obby.gm', content: GM_OBBY }],
+  },
   {
     id: 'web', emoji: '🌐', name: 'Website (HTML/CSS/JS)',
     desc: 'index.html + style.css + script.js wired together',
@@ -274,6 +349,21 @@ console.log('Game started — use the arrow keys!');` },
    Each entry: keys (all lowercase substrings), name, reply, files.
    The brain picks the entry with the most keyword hits.        */
 const PRO_TEMPLATES = [
+  {
+    keys: ['racing', 'race', 'kart', 'driving', 'car game', 'need for speed'], emoji: '🏁', name: 'Turbo GP',
+    reply: 'Say no more — one line of GameLang and you get a whole 3D racing game: AI rivals, laps, night mode, and same-keyboard multiplayer (P2 = arrow keys). True internet play needs a game server, but everything else is real and running. 🏁',
+    files: [{ name: 'race.gm', content: GM_RACING }],
+  },
+  {
+    keys: ['roblox', 'obby', 'parkour', 'obstacle course', 'platformer'], emoji: '🧗', name: 'Mega Obby',
+    reply: 'Built you a roblox-style obby in GameLang — blocky avatar, floating platforms over lava, moving parts, checkpoints. Ten lines of .gm, whole 3D game. 🧗',
+    files: [{ name: 'obby.gm', content: GM_OBBY }],
+  },
+  {
+    keys: ['gamelang', 'gm file', 'game language', '3d game'], emoji: '🎮', name: 'GameLang Demo',
+    reply: 'This is GameLang — the language that understands games. playerspeed, enemycolor, jumpheight, gravity… thousands of names just work, and "game:" generates an entire 3D game. Switch it to racing / obby / shooter / soccer and re-run! 🎮',
+    files: [{ name: 'main.gm', content: GM_COLLECTOR }],
+  },
   {
     keys: ['snake'], emoji: '🐍', name: 'Snake Game',
     reply: "Built you a classic Snake game — arrow keys to steer, eat the red food, don't bite yourself! 🐍",
@@ -631,6 +721,8 @@ footer{text-align:center;color:#586380;padding:30px}` },
 
 /* generic per-language starters for "write X in <lang>" asks the brain can't template */
 const PRO_LANG_STARTERS = {
+  gamelang:   { file: 'main.gm',  runs: true,  note: 'GameLang understands everything about games — playerspeed, enemies, gravity, thousands of names just work. Change "game:" to racing / obby / shooter / soccer.' },
+  game:       { file: 'main.gm',  runs: true,  note: 'Made it in GameLang (.gm) — the language that understands games. Change "game:" to racing / obby / shooter / soccer and re-run.' },
   python:     { file: 'main.py',  runs: true,  note: 'Python runs right here via Pyodide (needs internet).' },
   typescript: { file: 'main.ts',  runs: true,  note: 'TypeScript compiles & runs right here via Babel (needs internet).' },
   javascript: { file: 'main.js',  runs: true,  note: 'JavaScript runs natively in the preview.' },
