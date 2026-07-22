@@ -23,14 +23,23 @@ Open `index.html` and you're coding.
   - **Game types:** `racing` (laps, AI rivals, same-keyboard multiplayer),
     `obby` (roblox-style obstacle course with blocky avatar, lava,
     checkpoints), `shooter`, `soccer`, `collector`, `platformer`.
-  - **Effectively unlimited variables:** ~25 entities × ~25 properties ×
+  - **Effectively unlimited variables:** ~45 entities × ~30 properties ×
     synonyms × indexes all resolve — `playerspeed`, `herospeed`,
-    `zombiecolor`, `enemy3size`, `jumpheight`, `gravity`, `skycolor`,
-    `fogdensity`, `camerazoom`, `ballspeed`, `lapcount`, `bots`… plus color
-    words (`neon blue`, `dark red`, `sunset`, `rainbow`), plurals, and
-    `spawn 12 enemies` style commands. Unknown lines are ignored gracefully.
-  - **Honesty:** `multiplayer = on` gives real same-keyboard 2-player;
-    true online multiplayer needs a game server, and GameLang says so.
+    `zombiecolor`, `enemy3size`, `enemy2defense`, `jumpheight`, `gravity`,
+    `skycolor`, `fogdensity`, `camerazoom`, `ballspeed`, `playerdamage`,
+    `cooldown`, `mana`, `lapcount`, `bots`… plus color words (`neon blue`,
+    `dark red`, `sunset`, `rainbow`), plurals, and `spawn 12 enemies` style
+    commands. Unknown lines are ignored gracefully.
+  - **Items & equipment:** name a `glove`, `sword`, `axe`, `hammer`, `bow`,
+    `gun`, `staff`, `shield`, `armor`, `helmet`, `boots`, `jetpack`, `wings`,
+    `cape` or `potion` and it equips automatically — weapons add damage
+    (and render in your avatar's hand), boots add speed, armor/shield add
+    health, jetpack/wings add jump. Override any stat: `glovedamage = 8`,
+    `bootsspeed = 6`.
+  - **Multiplayer:** `multiplayer = on` gives real same-keyboard 2-player in
+    **racing** (P2 = arrow keys), **soccer** (blue vs red 1v1) and
+    **collector** (co-op, split-follow camera). True *online* multiplayer
+    needs a game server, and GameLang says so honestly.
 
   ```gm
   title = Turbo GP

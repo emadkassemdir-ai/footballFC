@@ -18,51 +18,88 @@ const GameLang = (() => {
   /* ================= vocabulary ================= */
   // entity aliases — any of these words can start a variable name
   const ENTITIES = {
-    player:   ['player', 'hero', 'character', 'avatar', 'me', 'guy', 'dude', 'noob'],
-    car:      ['car', 'kart', 'vehicle', 'racer'],
-    enemy:    ['enemy', 'enemies', 'monster', 'zombie', 'baddie', 'villain', 'ghost', 'creeper'],
-    ai:       ['ai', 'bot', 'opponent', 'rival', 'cpu', 'computer'],
-    coin:     ['coin', 'gem', 'star', 'pickup', 'collectible', 'orb', 'diamond'],
+    player:   ['player', 'hero', 'character', 'avatar', 'me', 'guy', 'dude', 'noob', 'you', 'p1'],
+    car:      ['car', 'kart', 'vehicle', 'racer', 'auto', 'motorbike'],
+    enemy:    ['enemy', 'enemies', 'monster', 'zombie', 'baddie', 'villain', 'ghost', 'creeper', 'skeleton', 'slime', 'mob', 'alien', 'demon'],
+    boss:     ['boss', 'megaboss', 'finalboss', 'king', 'overlord', 'titan'],
+    ai:       ['ai', 'bot', 'opponent', 'rival', 'cpu', 'computer', 'foe'],
+    coin:     ['coin', 'gem', 'star', 'pickup', 'collectible', 'orb', 'diamond', 'ring', 'loot', 'treasure', 'crystal', 'apple'],
     ball:     ['ball', 'football', 'soccerball'],
-    bullet:   ['bullet', 'projectile', 'laser', 'shot', 'missile'],
-    platform: ['platform', 'block', 'stage', 'brick', 'obstacle'],
-    ground:   ['ground', 'floor', 'terrain', 'grass', 'arena', 'map', 'world', 'pitch'],
-    sky:      ['sky', 'background', 'heaven', 'air'],
-    sun:      ['sun', 'light', 'lighting', 'lamp'],
-    fog:      ['fog', 'mist', 'haze'],
-    camera:   ['camera', 'cam', 'view'],
-    track:    ['track', 'road', 'circuit', 'course'],
-    goal:     ['goal', 'net', 'finish', 'flag', 'checkpoint'],
-    wall:     ['wall', 'fence', 'border', 'barrier'],
-    game:     ['game', 'match', 'level', 'round'],
-    hud:      ['hud', 'ui', 'scoreboard', 'display'],
-    music:    ['music', 'sound', 'audio', 'sfx'],
-    lava:     ['lava', 'water', 'void', 'killzone'],
+    bullet:   ['bullet', 'projectile', 'laser', 'shot', 'missile', 'arrow', 'fireball', 'rocket'],
+    platform: ['platform', 'block', 'stage', 'brick', 'obstacle', 'tile', 'ledge'],
+    ground:   ['ground', 'floor', 'terrain', 'grass', 'arena', 'map', 'world', 'pitch', 'field'],
+    sky:      ['sky', 'background', 'heaven', 'air', 'atmosphere', 'horizon'],
+    sun:      ['sun', 'light', 'lighting', 'lamp', 'daylight'],
+    fog:      ['fog', 'mist', 'haze', 'smog'],
+    camera:   ['camera', 'cam', 'view', 'viewpoint', 'lens'],
+    track:    ['track', 'road', 'circuit', 'course', 'lane', 'highway'],
+    goal:     ['goal', 'net', 'finish', 'flag', 'checkpoint', 'endzone'],
+    wall:     ['wall', 'fence', 'border', 'barrier', 'boundary'],
+    lava:     ['lava', 'water', 'void', 'killzone', 'acid', 'poison', 'quicksand'],
+    // ---- items & equipment (naming one equips it and boosts the player) ----
+    glove:    ['glove', 'gloves', 'gauntlet', 'fist', 'knuckle'],
+    sword:    ['sword', 'blade', 'katana', 'saber', 'dagger'],
+    axe:      ['axe', 'battleaxe'],
+    hammer:   ['hammer', 'mallet', 'mace'],
+    bow:      ['bow', 'crossbow', 'slingshot'],
+    gun:      ['gun', 'blaster', 'rifle', 'pistol', 'cannon', 'shotgun'],
+    staff:    ['staff', 'wand', 'scepter'],
+    shield:   ['shield', 'buckler'],
+    armor:    ['armor', 'armour', 'vest', 'chestplate', 'plate'],
+    helmet:   ['helmet', 'helm', 'cap', 'mask'],
+    boots:    ['boots', 'shoes', 'sneakers', 'cleats'],
+    jetpack:  ['jetpack', 'booster', 'thruster', 'jet'],
+    wings:    ['wings', 'wing', 'glider', 'parachute'],
+    cape:     ['cape', 'cloak'],
+    potion:   ['potion', 'heal', 'elixir', 'medkit', 'flask'],
+    // ---- world objects ----
+    tree:     ['tree', 'trees', 'forest', 'palm'],
+    rock:     ['rock', 'rocks', 'stone', 'boulder'],
+    house:    ['house', 'building', 'tower', 'castle', 'hut', 'shop'],
+    npc:      ['npc', 'villager', 'friendly', 'citizen', 'shopkeeper'],
+    pet:      ['pet', 'companion', 'dog', 'cat', 'dragon', 'sidekick'],
+    portal:   ['portal', 'teleporter', 'warp'],
+    spike:    ['spike', 'spikes', 'thorn', 'saw'],
+    trap:     ['trap', 'landmine', 'mine'],
+    powerup:  ['powerup', 'buff', 'boost', 'bonus'],
+    cloud:    ['cloud', 'clouds'],
+    // ---- meta ----
+    game:     ['game', 'match', 'round', 'gamemode'],
+    hud:      ['hud', 'ui', 'scoreboard', 'display', 'interface'],
+    music:    ['music', 'sound', 'audio', 'sfx', 'soundtrack'],
   };
   // property aliases — any of these can end a variable name
   const PROPS = {
-    speed:    ['speed', 'velocity', 'pace', 'quickness', 'fastness', 'movespeed'],
-    color:    ['color', 'colour', 'tint', 'paint', 'skin', 'style'],
-    size:     ['size', 'scale', 'width', 'radius', 'bigness'],
+    speed:    ['speed', 'velocity', 'pace', 'quickness', 'fastness', 'movespeed', 'runspeed'],
+    color:    ['color', 'colour', 'tint', 'paint', 'skin', 'style', 'shade'],
+    size:     ['size', 'scale', 'width', 'radius', 'bigness', 'diameter'],
     count:    ['count', 'amount', 'number', 'total', 'quantity'],
-    jump:     ['jump', 'jumpheight', 'jumppower', 'jumpforce', 'hop', 'bounce', 'bounciness'],
+    jump:     ['jump', 'jumpheight', 'jumppower', 'jumpforce', 'hop', 'bounce', 'bounciness', 'leap'],
     height:   ['height', 'tall', 'altitude', 'elevation'],
-    gravity:  ['gravity', 'grav', 'weight', 'pull'],
-    health:   ['health', 'hp', 'lives', 'hearts'],
-    damage:   ['damage', 'power', 'strength', 'attack'],
-    range:    ['range', 'distance', 'reach', 'firerate'],
+    gravity:  ['gravity', 'grav', 'weight', 'pull', 'mass'],
+    health:   ['health', 'hp', 'lives', 'hearts', 'life'],
+    damage:   ['damage', 'power', 'strength', 'attack', 'dmg', 'hitpower', 'force'],
+    defense:  ['defense', 'defence', 'protection', 'resistance', 'toughness', 'armorrating'],
+    range:    ['range', 'distance', 'reach', 'firerate', 'rate'],
     turning:  ['turning', 'steering', 'handling', 'grip', 'turnspeed'],
     spin:     ['spin', 'rotation', 'rotate', 'spinspeed'],
-    glow:     ['glow', 'shine', 'brightness', 'shiny', 'metal', 'metallic'],
-    density:  ['density', 'thickness', 'intensity'],
+    glow:     ['glow', 'shine', 'brightness', 'shiny', 'metal', 'metallic', 'emissive'],
+    density:  ['density', 'thickness', 'intensity', 'opacity'],
     zoom:     ['zoom', 'fov'],
     shape:    ['shape', 'form', 'geometry', 'body'],
     laps:     ['laps', 'rounds'],
     smart:    ['smart', 'smartness', 'iq', 'difficulty', 'skill'],
-    friction: ['friction', 'slipperiness', 'ice', 'drift'],
+    friction: ['friction', 'slipperiness', 'ice', 'drift', 'slip'],
     gap:      ['gap', 'spacing', 'distancebetween'],
-    moving:   ['moving', 'movement', 'animated'],
+    moving:   ['moving', 'movement', 'animated', 'moves'],
     name:     ['name', 'label', 'title', 'text'],
+    cooldown: ['cooldown', 'delay', 'recharge', 'reload'],
+    mana:     ['mana', 'energy', 'magic', 'stamina', 'fuel'],
+    luck:     ['luck', 'chance', 'luckiness'],
+    knockback:['knockback', 'pushback', 'recoil'],
+    ammo:     ['ammo', 'ammunition', 'bullets', 'magazine'],
+    accuracy: ['accuracy', 'precision', 'aim'],
+    xp:       ['xp', 'exp', 'experience', 'points'],
   };
   // whole-key settings (resolved before entity×prop matching)
   const SPECIALS = {
@@ -85,8 +122,44 @@ const GameLang = (() => {
     white: 0xf5f5f5, black: 0x16181d, gray: 0x8b98a9, grey: 0x8b98a9, brown: 0x92603d,
     gold: 0xffd700, silver: 0xc0c0c0, magenta: 0xff00ff, navy: 0x1e3a8a, maroon: 0x7f1d1d,
     lava: 0xff3300, ice: 0xbfe8ff, grass: 0x2e8b3d, sand: 0xe0c080, sunset: 0xff7e5f,
+    crimson: 0xdc143c, indigo: 0x4b0082, turquoise: 0x40e0d0, coral: 0xff7f50, mint: 0x98ff98,
+    olive: 0x808000, aqua: 0x00ffff, violet: 0x8a2be2, tan: 0xd2b48c, beige: 0xf5f5dc,
+    charcoal: 0x36454f, emerald: 0x50c878, ruby: 0xe0115f, sapphire: 0x0f52ba, amber: 0xffbf00,
+    salmon: 0xfa8072, lavender: 0xe6e6fa, forest: 0x228b22, snow: 0xfffafa, chocolate: 0x7b3f00,
     rainbow: 'rainbow', random: 'random',
   };
+
+  /* ---- items / equipment: naming one equips it & boosts the player ---- */
+  const ITEM_CANON = ['glove', 'sword', 'axe', 'hammer', 'bow', 'gun', 'staff', 'shield',
+    'armor', 'helmet', 'boots', 'jetpack', 'wings', 'cape', 'potion'];
+  const ITEM_DEFAULTS = {
+    glove: { damage: 3 }, sword: { damage: 5 }, axe: { damage: 6 }, hammer: { damage: 8 },
+    bow: { damage: 4, range: 2 }, gun: { damage: 6, range: 3 }, staff: { damage: 5, range: 2 },
+    shield: { health: 2 }, armor: { health: 4 }, helmet: { health: 1 }, boots: { speed: 4 },
+    jetpack: { jump: 6 }, wings: { jump: 4 }, cape: { speed: 2 }, potion: { health: 3 },
+  };
+  const WEAPON_ITEMS = new Set(['glove', 'sword', 'axe', 'hammer', 'bow', 'gun', 'staff']);
+  function equip(cfg) {
+    const s = { damage: 0, health: 0, speed: 0, jump: 0, range: 0, items: [], weaponColor: null };
+    for (const it of ITEM_CANON) {
+      const e = cfg.ent[it];
+      if (!e) continue;
+      const d = ITEM_DEFAULTS[it] || {};
+      const num = (v, dflt) => (typeof v === 'number' ? v : (dflt || 0));
+      s.damage += num(e.damage, d.damage);
+      s.health += num(e.defense !== undefined ? e.defense : e.health, d.health);
+      s.speed += num(e.speed, d.speed);
+      s.jump += num(e.jump, d.jump);
+      s.range += num(e.range, d.range);
+      s.items.push(it);
+      if (WEAPON_ITEMS.has(it)) {
+        const c = asColor(e.color, null);
+        if (c != null) s.weaponColor = c;
+        else if (s.weaponColor == null) s.weaponColor = 0xdddddd;
+      }
+    }
+    return s;
+  }
 
   const norm = (s) => String(s).toLowerCase().replace(/[^a-z0-9]/g, '');
 
@@ -252,8 +325,8 @@ const GameLang = (() => {
     return { arena, night, ground };
   }
 
-  /* blocky avatar (obby/collector/shooter/soccer) */
-  function makeAvatar(color) {
+  /* blocky avatar (obby/collector/shooter/soccer) — heldColor draws a weapon in hand */
+  function makeAvatar(color, heldColor) {
     const g = new THREE.Group();
     const mat = (c) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.7 });
     const torso = new THREE.Mesh(new THREE.BoxGeometry(0.9, 1.1, 0.5), mat(color));
@@ -266,6 +339,11 @@ const GameLang = (() => {
       leg.position.set(s * 0.24, 0.4, 0); leg.castShadow = true; g.add(leg);
       const arm = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.95, 0.4), mat(color));
       arm.position.set(s * 0.63, 1.3, 0); arm.castShadow = true; g.add(arm);
+    }
+    if (heldColor != null) {
+      const weap = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.85, 0.2),
+        new THREE.MeshStandardMaterial({ color: heldColor, metalness: 0.4, roughness: 0.4 }));
+      weap.position.set(0.63, 1.15, 0.55); weap.rotation.x = -0.5; weap.castShadow = true; g.add(weap);
     }
     return g;
   }
@@ -301,13 +379,22 @@ const GameLang = (() => {
   /* ================= game modes ================= */
 
   function modeCollector(cfg, world) {
-    const pColor = asColor(E(cfg, 'player', 'color', null), 0x3b82f6);
-    const speed = E(cfg, 'player', 'speed', 10);
-    const jump = E(cfg, 'player', 'jump', 9);
+    const eq = equip(cfg);
+    const speed = E(cfg, 'player', 'speed', 10) + eq.speed;
+    const jump = E(cfg, 'player', 'jump', 9) + eq.jump;
     const gravity = cfg.special.gravity !== undefined ? cfg.special.gravity : 24;
-    const player = makeAvatar(pColor);
-    scene.add(player);
-    let vy = 0;
+    const twoP = !!cfg.special.multiplayer;
+
+    const mkP = (color) => { const m = makeAvatar(color, eq.weaponColor); scene.add(m); return { mesh: m, vy: 0 }; };
+    const players = [mkP(asColor(E(cfg, 'player', 'color', null), 0x3b82f6))];
+    players[0].mesh.position.set(twoP ? -3 : 0, 0, 0);
+    if (twoP) {
+      players.push(mkP(asColor(Ei(cfg, 'player', 2, 'color', 0xef2244), 0xef2244)));
+      players[1].mesh.position.set(3, 0, 0);
+      console.log('multiplayer ON: P1 = WASD + Space, P2 = arrow keys + Enter (same keyboard). True online play needs a game server.');
+    }
+    if (eq.items.length) console.log('equipped: ' + eq.items.join(', ') +
+      ' (+' + eq.speed + ' speed, +' + eq.jump + ' jump, +' + eq.health + ' hp)');
 
     const coinCount = E(cfg, 'coin', 'count', 10);
     const coinColor = E(cfg, 'coin', 'color', 0xffd700);
@@ -335,51 +422,62 @@ const GameLang = (() => {
       scene.add(e); enemies.push(e);
     }
 
-    let score = 0, hp = E(cfg, 'player', 'health', 3), done = false, hurtCd = 0, t = 0;
+    let score = 0, hp = E(cfg, 'player', 'health', 3) + eq.health, done = false, hurtCd = 0, t = 0;
     console.log('collector: grab all ' + coinCount + ' coins, dodge ' + enemyCount + ' enemies!');
+
+    const movePlayer = (pl, dt2, km) => {
+      let dx = 0, dz = 0;
+      if (km.up) dz -= 1; if (km.down) dz += 1; if (km.left) dx -= 1; if (km.right) dx += 1;
+      const len = Math.hypot(dx, dz) || 1;
+      pl.mesh.position.x += dx / len * speed * dt2;
+      pl.mesh.position.z += dz / len * speed * dt2;
+      if (dx || dz) pl.mesh.rotation.y = Math.atan2(dx, dz);
+      if (km.jump && pl.mesh.position.y <= 0.01) pl.vy = jump;
+      pl.vy -= gravity * dt2;
+      pl.mesh.position.y = Math.max(0, pl.mesh.position.y + pl.vy * dt2);
+      const r = Math.hypot(pl.mesh.position.x, pl.mesh.position.z);
+      if (r > world.arena - 1) { pl.mesh.position.x *= (world.arena - 1) / r; pl.mesh.position.z *= (world.arena - 1) / r; }
+    };
 
     return (dt) => {
       if (done) return;
       t += dt; hurtCd -= dt;
-      let dx = 0, dz = 0;
-      if (keys.KeyW || keys.ArrowUp) dz -= 1;
-      if (keys.KeyS || keys.ArrowDown) dz += 1;
-      if (keys.KeyA || keys.ArrowLeft) dx -= 1;
-      if (keys.KeyD || keys.ArrowRight) dx += 1;
-      const len = Math.hypot(dx, dz) || 1;
-      player.position.x += dx / len * speed * dt;
-      player.position.z += dz / len * speed * dt;
-      if (dx || dz) player.rotation.y = Math.atan2(dx, dz);
-      if (keys.Space && player.position.y <= 0.01) vy = jump;
-      vy -= gravity * dt;
-      player.position.y = Math.max(0, player.position.y + vy * dt);
-      const r = Math.hypot(player.position.x, player.position.z);
-      if (r > world.arena - 1) {
-        player.position.x *= (world.arena - 1) / r;
-        player.position.z *= (world.arena - 1) / r;
-      }
+      const k1 = twoP
+        ? { up: keys.KeyW, down: keys.KeyS, left: keys.KeyA, right: keys.KeyD, jump: keys.Space }
+        : { up: keys.KeyW || keys.ArrowUp, down: keys.KeyS || keys.ArrowDown, left: keys.KeyA || keys.ArrowLeft, right: keys.KeyD || keys.ArrowRight, jump: keys.Space };
+      movePlayer(players[0], dt, k1);
+      if (twoP) movePlayer(players[1], dt, { up: keys.ArrowUp, down: keys.ArrowDown, left: keys.ArrowLeft, right: keys.ArrowRight, jump: keys.Enter || keys.ShiftRight });
       for (const c of coins) {
         if (!c.visible) continue;
         c.rotation.y += dt * 3;
         c.position.y = 1.2 + Math.sin(t * 3 + c.position.x) * 0.2;
-        if (player.position.distanceTo(c.position) < 1.4) {
-          c.visible = false; score++;
-          console.log('coin collected! ' + score + '/' + coinCount);
-          if (score >= coinCount) { done = true; banner('🏆 YOU WIN!', 'All ' + coinCount + ' coins collected'); }
+        for (const pl of players) {
+          if (pl.mesh.position.distanceTo(c.position) < 1.4) {
+            c.visible = false; score++;
+            console.log('coin collected! ' + score + '/' + coinCount);
+            if (score >= coinCount) { done = true; banner('🏆 ' + (twoP ? 'TEAM WINS!' : 'YOU WIN!'), 'All ' + coinCount + ' coins collected'); }
+            break;
+          }
         }
       }
       for (const e of enemies) {
-        const d = new THREE.Vector3().subVectors(player.position, e.position); d.y = 0;
-        const dist = d.length();
-        if (dist > 0.1) e.position.addScaledVector(d.normalize(), Math.min(e.userData.speed * dt, dist));
-        if (dist < 1.3 && hurtCd <= 0 && player.position.y < 1.5) {
+        let near = players[0], nd = 1e9;
+        for (const pl of players) { const d = pl.mesh.position.distanceTo(e.position); if (d < nd) { nd = d; near = pl; } }
+        const dir = new THREE.Vector3().subVectors(near.mesh.position, e.position); dir.y = 0;
+        const dist = dir.length();
+        if (dist > 0.1) e.position.addScaledVector(dir.normalize(), Math.min(e.userData.speed * dt, dist));
+        if (dist < 1.3 && hurtCd <= 0 && near.mesh.position.y < 1.5) {
           hp--; hurtCd = 1.2;
           console.warn('ouch! hp = ' + hp);
           if (hp <= 0) { done = true; banner('💀 GAME OVER', 'Score: ' + score + '/' + coinCount); }
         }
       }
-      hud('⭐ ' + score + '/' + coinCount + ' &nbsp; ❤️ ' + Math.max(0, hp));
-      followCam(player, dt, 8, 12);
+      hud('⭐ ' + score + '/' + coinCount + ' &nbsp; ❤️ ' + Math.max(0, hp) + (twoP ? ' &nbsp; 👥 2P' : ''));
+      if (twoP) {
+        const mid = new THREE.Vector3().addVectors(players[0].mesh.position, players[1].mesh.position).multiplyScalar(0.5);
+        camera.position.lerp(new THREE.Vector3(mid.x, 20, mid.z + 18), Math.min(1, dt * 4));
+        camera.lookAt(mid.x, 0, mid.z);
+      } else followCam(players[0].mesh, dt, 8, 12);
     };
   }
 
@@ -401,7 +499,7 @@ const GameLang = (() => {
       scene.add(car);
       return { mesh: car, v: 0, angle, lastA: angle, lap: 0, prog: 0 };
     };
-    const speed = E(cfg, 'player', 'speed', E(cfg, 'car', 'speed', 26));
+    const speed = E(cfg, 'player', 'speed', E(cfg, 'car', 'speed', 26)) + equip(cfg).speed;
     const turn = E(cfg, 'car', 'turning', E(cfg, 'player', 'turning', 2.2));
     const p1 = makeRacer(asColor(E(cfg, 'player', 'color', E(cfg, 'car', 'color', null)), 0x3b82f6), -0.08);
     const twoP = !!cfg.special.multiplayer;
@@ -498,12 +596,14 @@ const GameLang = (() => {
     finish.position.set(px, 0, pz); finish.receiveShadow = true;
     scene.add(finish); platforms.push(finish);
 
-    const player = makeAvatar(asColor(E(cfg, 'player', 'color', null), 0xef4444));
+    const eq = equip(cfg);
+    const player = makeAvatar(asColor(E(cfg, 'player', 'color', null), 0xef4444), eq.weaponColor);
     player.position.set(0, 1, 0);
     scene.add(player);
-    const speed = E(cfg, 'player', 'speed', 8);
-    const jump = E(cfg, 'player', 'jump', 10);
+    const speed = E(cfg, 'player', 'speed', 8) + eq.speed;
+    const jump = E(cfg, 'player', 'jump', 10) + eq.jump;
     const gravity = cfg.special.gravity !== undefined ? cfg.special.gravity : 26;
+    if (eq.items.length) console.log('equipped: ' + eq.items.join(', ') + ' — jetpack/wings/boots help a lot here!');
     let vy = 0, grounded = false, checkpoint = new THREE.Vector3(0, 1, 0), deaths = 0, done = false, t = 0;
     console.log('obby: ' + count + ' platforms to the gold one. Space to jump. Don\'t touch the ' +
       (lavaColor === 0xff3300 ? 'lava' : 'floor') + '!');
@@ -554,23 +654,29 @@ const GameLang = (() => {
   }
 
   function modeShooter(cfg, world) {
-    const player = makeAvatar(asColor(E(cfg, 'player', 'color', null), 0x22c55e));
+    const eq = equip(cfg);
+    const player = makeAvatar(asColor(E(cfg, 'player', 'color', null), 0x22c55e), eq.weaponColor || 0xffe14d);
     scene.add(player);
-    const speed = E(cfg, 'player', 'speed', 11);
-    let hp = E(cfg, 'player', 'health', 5);
+    const speed = E(cfg, 'player', 'speed', 11) + eq.speed;
+    let hp = E(cfg, 'player', 'health', 5) + eq.health;
     const bSpeed = E(cfg, 'bullet', 'speed', 30);
     const eSpeed = E(cfg, 'enemy', 'speed', 3.5);
+    const hard = cfg.special.difficulty === 'hard' || cfg.special.difficulty === true;
+    const enemyHP = E(cfg, 'enemy', 'health', 1 + (hard ? 1 : 0));
+    const dmg = 1 + eq.damage + E(cfg, 'bullet', 'damage', E(cfg, 'player', 'damage', 0));
+    const fireRate = E(cfg, 'bullet', 'range', 4) + eq.range;
     const winAt = cfg.special.win || 20;
     const enemies = [], bullets = [];
     let score = 0, done = false, shootCd = 0, spawnCd = 0;
-    console.log('shooter: SPACE to shoot, WASD to move. Defeat ' + winAt + ' enemies!');
+    console.log('shooter: SPACE to shoot, WASD to move. Defeat ' + winAt + ' enemies! (your damage: ' + dmg + ', enemy hp: ' + enemyHP + ')');
+    if (eq.items.length) console.log('equipped: ' + eq.items.join(', ') + ' — weapons add damage, guns/bows add fire rate.');
 
     const spawnEnemy = () => {
       const e = new THREE.Mesh(new THREE.IcosahedronGeometry(1, 0),
         new THREE.MeshStandardMaterial({ color: asColor(E(cfg, 'enemy', 'color', null), 0xef2244), roughness: 0.4 }));
       const a = Math.random() * Math.PI * 2;
       e.position.set(Math.cos(a) * world.arena * 0.9, 1, Math.sin(a) * world.arena * 0.9);
-      e.castShadow = true;
+      e.castShadow = true; e.userData.hp = enemyHP;
       scene.add(e); enemies.push(e);
     };
 
@@ -588,7 +694,7 @@ const GameLang = (() => {
       player.position.z += dz / len * speed * dt;
       if (dx || dz) player.rotation.y = Math.atan2(dx, dz);
       if (keys.Space && shootCd <= 0) {
-        shootCd = 1 / E(cfg, 'bullet', 'range', 4);
+        shootCd = 1 / Math.max(1, fireRate);
         const b = new THREE.Mesh(new THREE.SphereGeometry(0.25, 8, 8),
           new THREE.MeshBasicMaterial({ color: asColor(E(cfg, 'bullet', 'color', null), 0xffe14d) }));
         b.position.copy(player.position).y = 1.4;
@@ -601,11 +707,13 @@ const GameLang = (() => {
         if (b.position.length() > world.arena * 1.4) { scene.remove(b); bullets.splice(i, 1); continue; }
         for (let j = enemies.length - 1; j >= 0; j--) {
           if (b.position.distanceTo(enemies[j].position) < 1.3) {
-            scene.remove(enemies[j]); enemies.splice(j, 1);
             scene.remove(b); bullets.splice(i, 1);
-            score++;
-            console.log('enemy down! ' + score + '/' + winAt);
-            if (score >= winAt) { done = true; banner('🏆 VICTORY!', score + ' enemies defeated'); }
+            enemies[j].userData.hp -= dmg;
+            if (enemies[j].userData.hp <= 0) {
+              scene.remove(enemies[j]); enemies.splice(j, 1); score++;
+              console.log('enemy down! ' + score + '/' + winAt);
+              if (score >= winAt) { done = true; banner('🏆 VICTORY!', score + ' enemies defeated'); }
+            } else enemies[j].material.emissive = new THREE.Color(0x662222);
             break;
           }
         }
@@ -627,10 +735,13 @@ const GameLang = (() => {
 
   function modeSoccer(cfg, world) {
     const half = world.arena * 0.75;
+    const eq = equip(cfg);
+    const twoP = !!cfg.special.multiplayer;
     const player = makeAvatar(asColor(E(cfg, 'player', 'color', null), 0x3b82f6));
     player.position.set(-6, 0, 0); scene.add(player);
-    const ai = makeAvatar(asColor(E(cfg, 'ai', 'color', null), 0xef2244));
+    const ai = makeAvatar(asColor(twoP ? Ei(cfg, 'player', 2, 'color', 0xef2244) : E(cfg, 'ai', 'color', null), 0xef2244));
     ai.position.set(6, 0, 0); scene.add(ai);
+    if (twoP) console.log('multiplayer ON: P1 (blue) = WASD, P2 (red) = arrow keys. Same keyboard 1v1! True online needs a game server.');
     const ball = new THREE.Mesh(new THREE.SphereGeometry(0.6, 16, 12),
       new THREE.MeshStandardMaterial({ color: asColor(E(cfg, 'ball', 'color', null), 0xffffff), roughness: 0.4 }));
     ball.position.y = 0.6; ball.castShadow = true; scene.add(ball);
@@ -641,7 +752,7 @@ const GameLang = (() => {
       gp.position.set(x, 1.5, 0); scene.add(gp);
     };
     mkGoal(-half); mkGoal(half);
-    const speed = E(cfg, 'player', 'speed', 11);
+    const speed = E(cfg, 'player', 'speed', 11) + eq.speed;
     const aiSpd = E(cfg, 'ai', 'speed', 8.5);
     const kick = E(cfg, 'ball', 'speed', 18);
     const winAt = cfg.special.win || 3;
@@ -652,19 +763,29 @@ const GameLang = (() => {
 
     return (dt) => {
       if (done) return;
+      const rd = twoP
+        ? { up: keys.KeyW, down: keys.KeyS, left: keys.KeyA, right: keys.KeyD }
+        : { up: keys.KeyW || keys.ArrowUp, down: keys.KeyS || keys.ArrowDown, left: keys.KeyA || keys.ArrowLeft, right: keys.KeyD || keys.ArrowRight };
       let dx = 0, dz = 0;
-      if (keys.KeyW || keys.ArrowUp) dz -= 1;
-      if (keys.KeyS || keys.ArrowDown) dz += 1;
-      if (keys.KeyA || keys.ArrowLeft) dx -= 1;
-      if (keys.KeyD || keys.ArrowRight) dx += 1;
+      if (rd.up) dz -= 1; if (rd.down) dz += 1; if (rd.left) dx -= 1; if (rd.right) dx += 1;
       const len = Math.hypot(dx, dz) || 1;
       player.position.x += dx / len * speed * dt;
       player.position.z += dz / len * speed * dt;
       if (dx || dz) player.rotation.y = Math.atan2(dx, dz);
-      // AI chases ball, kicks toward -x goal
-      const ad = new THREE.Vector3().subVectors(ball.position, ai.position); ad.y = 0;
-      ai.position.addScaledVector(ad.normalize(), aiSpd * dt);
-      ai.rotation.y = Math.atan2(ad.x, ad.z);
+      if (twoP) {
+        // P2 controls the red team with arrow keys
+        let ex = 0, ez = 0;
+        if (keys.ArrowUp) ez -= 1; if (keys.ArrowDown) ez += 1; if (keys.ArrowLeft) ex -= 1; if (keys.ArrowRight) ex += 1;
+        const el = Math.hypot(ex, ez) || 1;
+        ai.position.x += ex / el * speed * dt;
+        ai.position.z += ez / el * speed * dt;
+        if (ex || ez) ai.rotation.y = Math.atan2(ex, ez);
+      } else {
+        // AI chases ball
+        const ad = new THREE.Vector3().subVectors(ball.position, ai.position); ad.y = 0;
+        ai.position.addScaledVector(ad.normalize(), aiSpd * dt);
+        ai.rotation.y = Math.atan2(ad.x, ad.z);
+      }
       for (const [who, dir] of [[player, 1], [ai, -1]]) {
         const d = new THREE.Vector3().subVectors(ball.position, who.position); d.y = 0;
         if (d.length() < 1.3) {

@@ -23,10 +23,19 @@ const GM_COLLECTOR = `# GameLang 🎮 — the coding language that understands g
 title = Crystal Rush
 game: collector
 
+# --- player & stats (thousands of names resolve automatically) ---
 playerspeed = 12
 playercolor = neon blue
+playerhealth = 5
 jumpheight = 11
 
+# --- EQUIPMENT: just name an item and it equips + boosts you ---
+glove = red         # gloves/swords/guns add damage
+boots = gold        # boots/cape add speed
+armor = silver      # armor/shield/potion add health
+# also try: sword, axe, hammer, bow, gun, staff, helmet, jetpack, wings
+
+# --- enemies & pickups ---
 coins = 12
 coincolor = gold
 enemies = 4
@@ -34,12 +43,18 @@ enemyspeed = 5
 enemy1color = purple
 enemy1size = 1.6
 
+# --- world ---
 skycolor = sunset
 groundcolor = grass
+gravity = 24
 
-# Try changing "game:" to racing, obby, shooter or soccer and hit Run!
-# GameLang understands thousands of names: herospeed, zombiecolor,
-# ballspeed, camerazoom, fogdensity, gravity, aidrivers, lapcount...`;
+# --- MULTIPLAYER (same keyboard): P1 = WASD, P2 = arrow keys ---
+# Works in collector, soccer and racing. True online needs a game server.
+multiplayer = off
+
+# Change "game:" to racing, obby, shooter or soccer and hit Run!
+# GameLang understands names like herospeed, zombiecolor, ballspeed,
+# jetpackjump, playerdamage, enemydefense, camerazoom, fogdensity, laps...`;
 
 const GM_RACING = `# GameLang racing — a whole 3D racing game, zero boilerplate 🏁
 title = Turbo GP
