@@ -1,7 +1,6 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
-import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { DINOS, RARITIES, GUNS, GOLD_PER_FOSSIL, FINISHES, CATEGORIES } from './data.js';
 
 // ===========================================================================
@@ -88,7 +87,6 @@ function heightAt(x, z) {
 // Asset loading
 // ===========================================================================
 const loader = new GLTFLoader();
-loader.setMeshoptDecoder(MeshoptDecoder);
 let loadedCount = 0, totalCount = 0;
 function load(url) {
   totalCount++;
@@ -799,6 +797,18 @@ function respawn() {
 // ===========================================================================
 const keys = {};
 let locked = false, playing = false;
+// Touch devices get on-screen controls; browsers that refuse pointer lock fall back to free mouse look.
+const touchMode = matchMedia('(pointer: coarse)').matches || ('ontouchstart' in window && !matchMedia('(pointer: fine)').matches);
+let freeMouse = false;
+const joy = { x: 0, y: 0 };
+function lockPointer() {
+  if (touchMode || freeMouse) { locked = true; $('paused').classList.add('hidden'); return; }
+  try {
+    const r = renderer.domElement.requestPointerLock();
+    if (r && r.catch) r.catch(() => { freeMouse = true; locked = true; $('paused').classList.add('hidden'); });
+  } catch (e) { freeMouse = true; locked = true; }
+}
+document.addEventListener('pointerlockerror', () => { freeMouse = true; locked = true; $('paused').classList.add('hidden'); });
 addEventListener('keydown', (e) => {
   keys[e.code] = true;
   if (!playing) return;
@@ -812,21 +822,23 @@ addEventListener('keydown', (e) => {
 addEventListener('keyup', (e) => { keys[e.code] = false; });
 renderer.domElement.addEventListener('mousedown', (e) => {
   if (!playing) return;
-  if (!locked) { renderer.domElement.requestPointerLock(); return; }
+  if (touchMode) return;
+  if (!locked) { lockPointer(); return; }
   if (e.button === 0) { player.triggerHeld = true; player.triggerFresh = true; }
   if (e.button === 2) player.aiming = true;
 });
 addEventListener('mouseup', (e) => { if (e.button === 0) player.triggerHeld = false; if (e.button === 2) player.aiming = false; });
 addEventListener('contextmenu', (e) => e.preventDefault());
 document.addEventListener('pointerlockchange', () => {
+  if (touchMode || freeMouse) return;
   locked = document.pointerLockElement === renderer.domElement;
   const panelOpen = !$('panel').classList.contains('hidden');
   $('paused').classList.toggle('hidden', locked || !playing || panelOpen || player.dead);
   if (!locked) { player.triggerHeld = false; player.aiming = false; }
 });
-$('paused').addEventListener('click', () => renderer.domElement.requestPointerLock());
+$('paused').addEventListener('click', () => lockPointer());
 addEventListener('mousemove', (e) => {
-  if (!locked) return;
+  if (!locked || touchMode || (freeMouse && !$('panel').classList.contains('hidden'))) return;
   const sens = player.aiming ? (player.gun && player.gun.zoom ? 0.0006 : 0.0013) : 0.0024;
   player.yaw -= e.movementX * sens;
   player.pitch = clamp(player.pitch - e.movementY * sens, -0.9, 0.75);
@@ -853,11 +865,11 @@ $('panel').addEventListener('click', (e) => { if (e.target.closest('button')) sf
 function openPanel(html) {
   $('panelBody').innerHTML = html;
   $('panel').classList.remove('hidden');
-  document.exitPointerLock();
+  if (!touchMode && !freeMouse) document.exitPointerLock();
 }
 function closePanel() {
   $('panel').classList.add('hidden');
-  renderer.domElement.requestPointerLock();
+  lockPointer();
   setTimeout(() => { if (!locked && playing) $('paused').classList.remove('hidden'); }, 400);
 }
 $('panelClose').addEventListener('click', closePanel);
@@ -1046,7 +1058,9 @@ function updatePlayer(dt) {
   if (keys.KeyS) move.sub(fwd);
   if (keys.KeyD) move.add(right);
   if (keys.KeyA) move.sub(right);
-  const sprint = keys.ShiftLeft || keys.ShiftRight;
+  const jl = Math.hypot(joy.x, joy.y);
+  if (jl > 0.15) move.addScaledVector(fwd, -joy.y).addScaledVector(right, joy.x);
+  const sprint = keys.ShiftLeft || keys.ShiftRight || jl > 0.92;
   const moving = move.lengthSq() > 0;
   if (moving) move.normalize();
   const speed = sprint && !player.aiming ? 13 : player.aiming ? 5 : 8;
@@ -1062,7 +1076,7 @@ function updatePlayer(dt) {
 
   // jump / gravity
   const ground = heightAt(player.pos.x, player.pos.z);
-  if (keys.Space && player.onGround) { player.velY = 9; player.onGround = false; a.play('Jump', 0.1, 1, true); sfx.step(0.8, 0.4); }
+  if ((keys.Space || keys.TouchJump) && player.onGround) { player.velY = 9; player.onGround = false; a.play('Jump', 0.1, 1, true); sfx.step(0.8, 0.4); }
   player.velY -= 25 * dt;
   player.pos.y += player.velY * dt;
   if (player.pos.y <= ground) { if (!player.onGround) sfx.step(0.7, 0.5); player.pos.y = ground; player.velY = 0; player.onGround = true; }
@@ -1125,9 +1139,9 @@ function updateNpcs(dt) {
   let promptText = '';
   if (!player.dead) {
     if (player.pos.distanceTo(new THREE.Vector3(c.pos.x, player.pos.y, c.pos.z)) < 5) {
-      nearNpc = c; promptText = `<b>E</b> Fossil Collector — sell ${player.fossils} fossil${player.fossils === 1 ? '' : 's'} for 🪙${player.fossils * GOLD_PER_FOSSIL}`;
+      nearNpc = c; promptText = `${touchMode ? '✋' : '<b>E</b>'} Fossil Collector — sell ${player.fossils} fossil${player.fossils === 1 ? '' : 's'} for 🪙${player.fossils * GOLD_PER_FOSSIL}`;
     } else if (player.pos.distanceTo(new THREE.Vector3(npcs.armory.pos.x, player.pos.y, npcs.armory.pos.z)) < 5) {
-      nearNpc = npcs.armory; promptText = '<b>E</b> Open the Armory (50 guns)';
+      nearNpc = npcs.armory; promptText = (touchMode ? '✋' : '<b>E</b>') + ' Open the Armory (50 guns)';
     }
   }
   const p = $('prompt');
@@ -1171,11 +1185,67 @@ function loop() {
   renderer.render(scene, camera);
 }
 
+
+// ===========================================================================
+// Touch controls (phones / tablets)
+// ===========================================================================
+function setupTouch() {
+  if (!touchMode) return;
+  const stick = $('stick'), knob = $('knob');
+  let stickId = null, lookId = null, lx = 0, ly = 0, cx = 0, cy = 0;
+  const R = 55;
+  stick.addEventListener('touchstart', (e) => {
+    const t = e.changedTouches[0]; stickId = t.identifier;
+    const r = stick.getBoundingClientRect(); cx = r.left + r.width / 2; cy = r.top + r.height / 2;
+    e.preventDefault();
+  }, { passive: false });
+  const look = $('lookZone');
+  look.addEventListener('touchstart', (e) => {
+    const t = e.changedTouches[0]; lookId = t.identifier; lx = t.clientX; ly = t.clientY; e.preventDefault();
+  }, { passive: false });
+  addEventListener('touchmove', (e) => {
+    for (const t of e.changedTouches) {
+      if (t.identifier === stickId) {
+        let dx = t.clientX - cx, dy = t.clientY - cy; const l = Math.hypot(dx, dy);
+        if (l > R) { dx *= R / l; dy *= R / l; }
+        joy.x = dx / R; joy.y = dy / R;
+        knob.style.transform = `translate(${dx}px, ${dy}px)`;
+      } else if (t.identifier === lookId) {
+        const sens = player.aiming ? (player.gun && player.gun.zoom ? 0.0016 : 0.003) : 0.006;
+        player.yaw -= (t.clientX - lx) * sens;
+        player.pitch = clamp(player.pitch - (t.clientY - ly) * sens, -0.9, 0.75);
+        lx = t.clientX; ly = t.clientY;
+      }
+    }
+  }, { passive: false });
+  const end = (e) => {
+    for (const t of e.changedTouches) {
+      if (t.identifier === stickId) { stickId = null; joy.x = joy.y = 0; knob.style.transform = ''; }
+      if (t.identifier === lookId) lookId = null;
+    }
+  };
+  addEventListener('touchend', end); addEventListener('touchcancel', end);
+  const btn = (id, down, up) => {
+    const b = $(id);
+    b.addEventListener('touchstart', (e) => { e.preventDefault(); e.stopPropagation(); b.classList.add('on'); down(); }, { passive: false });
+    b.addEventListener('touchend', (e) => { e.preventDefault(); b.classList.remove('on'); if (up) up(); }, { passive: false });
+  };
+  btn('tFire', () => { player.triggerHeld = true; player.triggerFresh = true; }, () => { player.triggerHeld = false; });
+  btn('tAim', () => { player.aiming = !player.aiming; });
+  btn('tJump', () => { keys.TouchJump = true; }, () => { keys.TouchJump = false; });
+  btn('tReload', () => startReload());
+  btn('tAct', () => interact());
+  btn('tGun', () => {
+    for (let k = 1; k <= 4; k++) { const i = (player.activeSlot + k) % 4; if (save.slots[i]) { selectSlot(i); break; } }
+  });
+}
+
 // ===========================================================================
 // Boot
 // ===========================================================================
 async function boot() {
   loadSave();
+  setupTouch();
   await Promise.all([loadAll(), loadSounds()]);
   prepareTemplates();
   for (const [k, cfg] of Object.entries(NATURE)) scatter(k, cfg);
@@ -1210,7 +1280,8 @@ async function boot() {
     $('title').classList.add('hidden');
     $('hud').classList.remove('hidden');
     updateHud(); updateGunHud();
-    renderer.domElement.requestPointerLock();
+    lockPointer();
+    if (touchMode) $('touch').classList.remove('hidden');
     toast('Hunt dinos 🦖 → collect 🦴 → sell at the Fossil Collector 🪙');
   };
   window.__game = { fire, buffers, playSound, player, dinos, save, fossils, spawnDino, damageDino, openShop, openCollector, camera };

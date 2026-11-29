@@ -101,3 +101,31 @@ tr.owned td:first-child { color: #9bd36a; }
   #gunBox { min-width: 150px; }
   #ammo { font-size: 24px; }
 }
+
+/* Touch controls */
+.touchHelp { display: none; font-size: 14px; opacity: .85; max-width: 420px; }
+@media (pointer: coarse) { .touchHelp { display: block; } .controls { display: none; } }
+#touch { position: fixed; inset: 0; z-index: 6; pointer-events: none; touch-action: none; }
+#lookZone { position: absolute; top: 0; right: 0; bottom: 0; width: 60%; pointer-events: auto; }
+#stick { position: absolute; left: calc(24px + env(safe-area-inset-left, 0px)); bottom: calc(28px + env(safe-area-inset-bottom, 0px));
+  width: 130px; height: 130px; border-radius: 50%; background: rgba(255,255,255,.12); border: 2px solid rgba(255,255,255,.3); pointer-events: auto; }
+#knob { position: absolute; left: 40px; top: 40px; width: 50px; height: 50px; border-radius: 50%; background: rgba(255,255,255,.55); }
+#tButtons { position: absolute; right: calc(16px + env(safe-area-inset-right, 0px)); bottom: calc(150px + env(safe-area-inset-bottom, 0px));
+  display: grid; grid-template-columns: repeat(3, 58px); gap: 10px; pointer-events: auto; }
+#tButtons button { width: 58px; height: 58px; border-radius: 50%; border: 2px solid rgba(255,255,255,.35); background: rgba(0,0,0,.35);
+  color: #fff; font-size: 22px; font-weight: 800; touch-action: none; }
+#tButtons button.on { background: rgba(255,179,0,.6); }
+#tFire { grid-column: 3; grid-row: 1 / span 2; height: 126px !important; border-radius: 30px !important; font-size: 30px !important; }
+@media (pointer: coarse) {
+  .stat { font-size: 15px; padding: 4px 10px; }
+  .hpwrap { width: 150px; height: 14px; } #hpText { line-height: 14px; font-size: 10px; }
+  #minimap { width: 92px; height: 92px; top: calc(8px + env(safe-area-inset-top, 0px)); right: auto; left: calc(175px + env(safe-area-inset-left, 0px)); }
+  #gunBox { right: auto; left: 50%; bottom: calc(6px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%) scale(.72); transform-origin: bottom center; }
+  #killfeed { top: 110px; right: auto; left: 14px; align-items: flex-start; }
+  #tButtons { bottom: calc(14px + env(safe-area-inset-bottom, 0px)); grid-template-columns: repeat(3, 50px); gap: 8px; }
+  #tButtons button { width: 50px; height: 50px; font-size: 19px; }
+  #tFire { height: 108px !important; }
+  #stick { bottom: calc(18px + env(safe-area-inset-bottom, 0px)); width: 116px; height: 116px; }
+  #knob { left: 33px; top: 33px; }
+  #prompt { bottom: 32%; font-size: 15px; }
+}

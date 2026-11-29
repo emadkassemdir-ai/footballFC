@@ -31,6 +31,7 @@
     <span><b>Mouse</b> aim</span><span><b>Left click</b> shoot</span><span><b>Right click</b> aim / scope</span>
     <span><b>R</b> reload</span><span><b>1-4</b> switch gun</span><span><b>E</b> talk / shop</span><span><b>M</b> mute</span>
   </div>
+  <p class="touchHelp">On a phone: left thumb moves, drag the right side to look, 🔫 shoots, ✋ talks / shops.</p>
   <p class="tiny">Models: Quaternius (CC0) via GitHub. See CREDITS.md.</p>
 </div>
 
@@ -56,6 +57,20 @@
   <div id="labels"></div>
   <div id="dmgNums"></div>
   <div id="toast"></div>
+</div>
+
+<!-- Touch controls (shown on phones/tablets) -->
+<div id="touch" class="hidden">
+  <div id="lookZone"></div>
+  <div id="stick"><div id="knob"></div></div>
+  <div id="tButtons">
+    <button id="tFire" aria-label="Shoot">🔫</button>
+    <button id="tAim" aria-label="Aim">🎯</button>
+    <button id="tJump" aria-label="Jump">⤒</button>
+    <button id="tReload" aria-label="Reload">R</button>
+    <button id="tAct" aria-label="Talk or shop">✋</button>
+    <button id="tGun" aria-label="Switch gun">⇄</button>
+  </div>
 </div>
 
 <div id="paused" class="screen hidden"><h2>Paused</h2><p>Click to keep hunting</p></div>
