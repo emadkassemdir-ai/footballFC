@@ -26,6 +26,9 @@ It won't run straight from `file://` because the browser blocks module/model loa
   Guns #41–50 are special Amber / Obsidian / Golden / Meteor editions with bonus damage.
 - If a dino kills you, you drop the fossils you're carrying. Camp is a safe zone and heals you.
 - Progress (gold, guns, chosen dino) is saved in your browser.
+- **Sound effects**: a different gunshot for each gun type, hit markers, dino roars (bigger dino = deeper roar,
+  with distance falloff and left/right panning), heavy footsteps from big dinos, bites, your own footsteps,
+  reload clicks, fossil pickups, coin bag when selling, purchase jingle, and a crackling campfire at camp.
 
 ## Controls
 WASD move · Shift sprint · Space jump · Mouse aim · Left click shoot · Right click aim/scope ·
@@ -36,4 +39,4 @@ R reload · 1–4 switch gun slot · E talk to collector / open armory · M mute
 - `js/main.js`: game (rendering, AI, combat, shop)
 - `js/data.js`: dino stats and the 50 guns
 - `lib/`: three.js r160 (MIT), copied from github.com/mrdoob/three.js
-- `assets/`: 3D models copied from GitHub. All are CC0, see [CREDITS.md](CREDITS.md)
+- `assets/`: 3D models and sound effects copied from GitHub, see [CREDITS.md](CREDITS.md)

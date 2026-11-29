@@ -336,42 +336,102 @@ function loadSave() {
 function writeSave() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) { /* ignore */ } }
 
 // ===========================================================================
-// Audio (synthesised, no files)
+// Audio: real sound files from GitHub (see CREDITS.md), played with Web Audio
 // ===========================================================================
-let actx = null, muted = false;
-function ac() { if (!actx) { try { actx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { } } return actx; }
-function noise(dur, freq, vol, type = 'lowpass') {
-  const a = ac(); if (!a || muted) return;
-  const len = Math.floor(a.sampleRate * dur);
-  const buf = a.createBuffer(1, len, a.sampleRate);
-  const d = buf.getChannelData(0);
-  for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.5);
-  const src = a.createBufferSource(); src.buffer = buf;
-  const f = a.createBiquadFilter(); f.type = type; f.frequency.value = freq;
-  const g = a.createGain(); g.gain.value = vol;
-  src.connect(f).connect(g).connect(a.destination); src.start();
+let actx = null, master = null, muted = false;
+const SFX_NAMES = ['shot_pistol', 'shot_rifle', 'shot_shotgun', 'shot_sniper', 'shot_smg_1', 'shot_smg_2', 'shot_smg_3', 'shot_smg_4', 'shot_smg_5',
+  'shot_carbine_1', 'shot_carbine_2', 'hitmarker', 'hurt_1', 'hurt_2', 'roar_1', 'roar_2', 'roar_3', 'pickup', 'sell', 'buy', 'equip',
+  'reload_start', 'reload_end', 'click', 'campfire', 'bite', 'step_0', 'step_1', 'step_2', 'step_3'];
+const buffers = {};
+function ac() {
+  if (!actx) {
+    try {
+      actx = new (window.AudioContext || window.webkitAudioContext)();
+      master = actx.createGain(); master.gain.value = 0.8; master.connect(actx.destination);
+    } catch (e) { actx = null; }
+  }
+  if (actx && actx.state === 'suspended') actx.resume().catch(() => {});
+  return actx;
 }
-function tone(freq, dur, vol = 0.15, type = 'sine', slideTo) {
-  const a = ac(); if (!a || muted) return;
-  const o = a.createOscillator(); o.type = type; o.frequency.value = freq;
-  if (slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, a.currentTime + dur);
-  const g = a.createGain(); g.gain.setValueAtTime(vol, a.currentTime); g.gain.exponentialRampToValueAtTime(0.001, a.currentTime + dur);
-  o.connect(g).connect(a.destination); o.start(); o.stop(a.currentTime + dur);
+function loadSounds() {
+  const a = ac(); if (!a) return Promise.resolve();
+  return Promise.all(SFX_NAMES.map((n) => fetch('assets/sfx/' + n + '.mp3')
+    .then((r) => r.arrayBuffer())
+    .then((b) => new Promise((res, rej) => a.decodeAudioData(b, res, rej)))
+    .then((buf) => { buffers[n] = buf; })
+    .catch(() => {})));
 }
-const sfx = {
-  shot(cat) {
-    const m = { Pistol: [2500, .12, .5], Revolver: [1600, .22, .7], SMG: [3000, .07, .35], Rifle: [2200, .1, .45], Carbine: [2100, .1, .45], Bullpup: [2300, .1, .45], Shotgun: [900, .35, .9], Sniper: [1200, .45, .9] }[cat] || [2000, .1, .4];
-    noise(m[1], m[0], m[2]);
-  },
-  hit() { tone(900, 0.05, 0.08, 'square'); },
-  crit() { tone(1400, 0.08, 0.1, 'square'); },
-  roar(big) { tone(big ? 90 : 220, 0.7, 0.18, 'sawtooth', big ? 45 : 110); },
-  pickup() { tone(660, 0.08, 0.1); setTimeout(() => tone(990, 0.08, 0.1), 60); },
-  coin() { [880, 1320, 1760].forEach((f, i) => setTimeout(() => tone(f, 0.12, 0.12, 'triangle'), i * 70)); },
-  reload() { tone(300, 0.05, 0.1, 'square'); setTimeout(() => tone(500, 0.05, 0.1, 'square'), 180); },
-  hurt() { tone(160, 0.2, 0.2, 'sawtooth', 80); },
-  empty() { tone(1200, 0.03, 0.06, 'square'); },
+// Pick a random variant: 'shot_smg' -> shot_smg_1..5
+function variant(name) {
+  if (buffers[name]) return buffers[name];
+  const list = SFX_NAMES.filter((n) => n.startsWith(name + '_'));
+  return list.length ? buffers[list[Math.floor(Math.random() * list.length)]] : null;
+}
+// opts: vol, rate, pos (world position -> distance falloff + stereo pan), range, loop
+function playSound(name, opts = {}) {
+  const a = actx; if (!a || muted) return null;
+  const buf = variant(name); if (!buf) return null;
+  let vol = opts.vol ?? 1;
+  const src = a.createBufferSource();
+  src.buffer = buf;
+  src.playbackRate.value = (opts.rate ?? 1) * (1 + (Math.random() - 0.5) * (opts.jitter ?? 0.08));
+  src.loop = !!opts.loop;
+  const g = a.createGain();
+  let node = src.connect(g);
+  if (opts.pos) {
+    const range = opts.range ?? 120;
+    const d = opts.pos.distanceTo(camera.position);
+    vol *= Math.pow(clamp(1 - d / range, 0, 1), 1.6);
+    if (vol < 0.01) return null;
+    if (a.createStereoPanner) {
+      const pan = a.createStereoPanner();
+      const local = opts.pos.clone().applyMatrix4(camera.matrixWorldInverse);
+      pan.pan.value = clamp(local.x / Math.max(4, Math.hypot(local.x, local.z)), -0.85, 0.85);
+      node = node.connect(pan);
+    }
+  }
+  g.gain.value = vol;
+  node.connect(master);
+  src.start();
+  return { src, gain: g };
+}
+const GUN_SOUNDS = {
+  Pistol: ['shot_pistol', 0.55, 1.12], Revolver: ['shot_pistol', 0.85, 0.72], SMG: ['shot_smg', 0.45, 1.05],
+  Rifle: ['shot_rifle', 0.5, 1.0], Carbine: ['shot_carbine', 0.6, 0.92], Bullpup: ['shot_rifle', 0.55, 1.18],
+  Shotgun: ['shot_shotgun', 0.9, 1.0], Sniper: ['shot_sniper', 1.0, 1.0],
 };
+// Bigger dinos -> deeper roar
+const roarRate = (d) => clamp(2.2 / Math.sqrt(d.length), 0.45, 1.5);
+const sfx = {
+  shot(g) {
+    const [n, v, r] = GUN_SOUNDS[g.cat];
+    playSound(n, { vol: v, rate: r * (g.finish === 'meteor' ? 0.75 : g.finish ? 0.9 : 1), jitter: 0.06 });
+  },
+  hit(pos) { playSound('hitmarker', { vol: 0.5, rate: 1 }); playSound('hurt', { vol: 0.35, rate: 0.6, pos, range: 80 }); },
+  crit(pos) { playSound('hitmarker', { vol: 0.65, rate: 1.45 }); playSound('hurt', { vol: 0.45, rate: 0.75, pos, range: 80 }); },
+  roar(def, pos, vol = 1) { playSound('roar', { vol, rate: roarRate(def), pos, range: 160, jitter: 0.1 }); },
+  dinoDeath(def, pos) { playSound('roar', { vol: 0.9, rate: roarRate(def) * 0.7, pos, range: 160 }); },
+  bite(pos) { playSound('bite', { vol: 0.9, rate: 0.8, pos, range: 40 }); },
+  pickup() { sfx.pickupPitch = Math.min(2, (sfx.pickupPitch || 1) + 0.06); playSound('pickup', { vol: 0.45, rate: sfx.pickupPitch, jitter: 0 }); clearTimeout(sfx.pt); sfx.pt = setTimeout(() => (sfx.pickupPitch = 1), 800); },
+  sell() { playSound('sell', { vol: 0.9 }); },
+  buy() { playSound('buy', { vol: 0.7 }); },
+  equip() { playSound('equip', { vol: 0.5 }); },
+  reload() { playSound('reload_start', { vol: 0.7 }); },
+  reloadDone() { playSound('reload_end', { vol: 0.7 }); },
+  hurt() { playSound('hurt', { vol: 0.9, rate: 0.9 }); },
+  empty() { playSound('click', { vol: 0.6, rate: 1.6 }); },
+  click() { playSound('click', { vol: 0.4 }); },
+  step(rate = 1, vol = 0.35, pos) { playSound('step', { vol, rate, pos, range: 60, jitter: 0.12 }); },
+};
+let campfireSound = null;
+function updateAmbience() {
+  if (!actx || !buffers.campfire) return;
+  if (!campfireSound && !muted) campfireSound = playSound('campfire', { loop: true, vol: 0, jitter: 0 });
+  if (campfireSound) {
+    const d = camera.position.distanceTo(campfireLight.position);
+    campfireSound.gain.gain.value = muted ? 0 : 0.5 * Math.pow(clamp(1 - d / 45, 0, 1), 2);
+  }
+}
 
 // ===========================================================================
 // Player
@@ -380,7 +440,7 @@ const player = {
   actor: null, pos: new THREE.Vector3(0, 0, 6), yaw: Math.PI, pitch: 0.05, velY: 0, onGround: true,
   hp: 100, maxHp: 100, fossils: 0, lastHurt: -99, dead: false, aiming: false,
   gun: null, gunPivot: new THREE.Group(), gunHolder: new THREE.Group(), muzzle: new THREE.Object3D(),
-  activeSlot: 0, ammo: {}, reloading: 0, cooldown: 0, triggerHeld: false, triggerFresh: false,
+  stepT: 0, activeSlot: 0, ammo: {}, reloading: 0, cooldown: 0, triggerHeld: false, triggerFresh: false,
 };
 
 function createPlayer() {
@@ -400,6 +460,7 @@ function createPlayer() {
 async function equipGun(gunId) {
   const def = GUNS.find((g) => g.id === gunId);
   if (!def) return;
+  if (playing && player.gun !== def) sfx.equip();
   player.gun = def;
   if (player.ammo[def.id] === undefined) player.ammo[def.id] = def.mag;
   player.reloading = 0;
@@ -464,7 +525,7 @@ function spawnDino(def = pickSpecies(), near = false) {
     actor: a, def, hp: def.hp, maxHp: def.hp, state: 'wander', stateT: 0,
     pos: new THREE.Vector3(x, heightAt(x, z), z), yaw: Math.random() * Math.PI * 2,
     target: new THREE.Vector3(x, 0, z), home: new THREE.Vector3(x, 0, z),
-    attackCd: 0, deadT: 0, label: null, roared: false,
+    attackCd: 0, deadT: 0, label: null, roared: false, stepT: 0, growlT: rand(5, 30),
   };
   a.root.position.copy(d.pos);
   scene.add(a.root);
@@ -497,7 +558,7 @@ function updateDino(d, dt, now) {
   // Aggressive dinos hunt the player on sight
   if (def.temper === 'aggressive' && d.state === 'wander' && !player.dead && distP < def.aggroRange && !inCamp(player.pos)) {
     d.state = 'chase'; d.stateT = 15;
-    if (!d.roared) { sfx.roar(def.id === 'Trex'); d.roared = true; toast(`⚠️ A ${def.name} is hunting you!`, RARITIES[def.rarity].color); }
+    if (!d.roared) { sfx.roar(def, d.pos); d.roared = true; toast(`⚠️ A ${def.name} is hunting you!`, RARITIES[def.rarity].color); }
   }
 
   let speed = 0, anim = 'Idle';
@@ -536,7 +597,7 @@ function updateDino(d, dt, now) {
       }
       if (d.attacking !== undefined && d.attacking > 0) {
         d.attacking -= dt;
-        if (d.attacking <= 0 && distP <= reach + 1) hurtPlayer(def.damage, def);
+        if (d.attacking <= 0) { sfx.bite(d.pos); if (distP <= reach + 1) hurtPlayer(def.damage, def); }
         anim = null;
       }
     }
@@ -554,6 +615,15 @@ function updateDino(d, dt, now) {
   if (r > WORLD_R - 15) { d.pos.x *= (WORLD_R - 15) / r; d.pos.z *= (WORLD_R - 15) / r; d.target.set(0, 0, 0); }
   d.pos.y = heightAt(d.pos.x, d.pos.z);
 
+  // Sounds: heavy footsteps for big dinos and the odd growl when nearby
+  if (playing && distP < 70) {
+    if (speed > 0 && a.length > 6) {
+      d.stepT -= dt;
+      if (d.stepT <= 0) { d.stepT = (anim === 'Run' ? 0.9 : 1.6) * Math.sqrt(a.length / 7) / (anim === 'Run' ? 1.2 : 1); sfx.step(clamp(3 / a.length, 0.25, 0.6), clamp(a.length / 12, 0.4, 1.2), d.pos); }
+    }
+    d.growlT -= dt;
+    if (d.growlT <= 0) { d.growlT = rand(14, 40); if (d.state !== 'flee') sfx.roar(def, d.pos, 0.45); }
+  }
   if (anim) a.play(anim, 0.25, anim === 'Run' ? 1.2 : 1);
   a.root.position.copy(d.pos);
   a.root.rotation.y = d.yaw;
@@ -570,13 +640,14 @@ function damageDino(d, dmg, crit, point) {
   if (def.temper === 'skittish') { d.state = 'flee'; d.stateT = 9; }
   else if (d.state !== 'chase') {
     d.state = 'chase'; d.stateT = 14;
-    if (!d.roared) { sfx.roar(d.actor.length > 9); d.roared = true; }
+    if (!d.roared) { sfx.roar(def, d.pos); d.roared = true; }
   }
 }
 
 function killDino(d) {
   d.state = 'dead'; d.hp = 0; d.deadT = 0;
   d.label.style.display = 'none';
+  sfx.dinoDeath(d.def, d.pos);
   const a = d.actor;
   if (a.actions.Death) a.play('Death', 0.15, 1, true); else a.play('Idle');
   save.kills++;
@@ -633,7 +704,7 @@ function fire() {
   if (player.ammo[g.id] <= 0) { sfx.empty(); startReload(); player.cooldown = 0.25; return; }
   player.ammo[g.id]--;
   player.cooldown = 60 / g.rpm;
-  sfx.shot(g.cat);
+  sfx.shot(g);
   const origin = camera.getWorldPosition(new THREE.Vector3());
   const fwd = camera.getWorldDirection(new THREE.Vector3());
   const muzzle = player.muzzle.getWorldPosition(new THREE.Vector3());
@@ -661,17 +732,18 @@ function fire() {
     if (best) {
       const dmg = Math.round(g.damage * (best.crit ? 1.6 : 1) * rand(0.9, 1.1));
       damageDino(bestD, dmg, best.crit, best.point);
-      anyHit = true; anyCrit = anyCrit || best.crit;
+      anyHit = true; anyCrit = anyCrit || best.crit; lastHitPos = best.point;
     }
     addTracer(muzzle, end);
   }
-  if (anyHit) { anyCrit ? sfx.crit() : sfx.hit(); hitmarker(anyCrit); }
+  if (anyHit) { anyCrit ? sfx.crit(lastHitPos) : sfx.hit(lastHitPos); hitmarker(anyCrit); }
   // muzzle flash + recoil
   flash.position.copy(muzzle); flash.intensity = 25; flashT = 0.05;
   player.pitch += (g.cat === 'Sniper' ? 0.03 : g.cat === 'Shotgun' ? 0.04 : 0.006);
   if (player.ammo[g.id] <= 0) startReload();
   updateGunHud();
 }
+let lastHitPos = null;
 const flash = new THREE.PointLight(0xffc060, 0, 8);
 let flashT = 0;
 scene.add(flash);
@@ -732,7 +804,7 @@ addEventListener('keydown', (e) => {
   if (!playing) return;
   if (e.code === 'KeyE') interact();
   if (e.code === 'KeyR') startReload();
-  if (e.code === 'KeyM') { muted = !muted; toast(muted ? '🔇 Muted' : '🔊 Sound on'); }
+  if (e.code === 'KeyM') { muted = !muted; if (muted && campfireSound) { campfireSound.src.stop(); campfireSound = null; } toast(muted ? '🔇 Muted' : '🔊 Sound on'); }
   if (/^Digit[1-4]$/.test(e.code)) selectSlot(+e.code.slice(5) - 1);
   if (e.code === 'Escape' && !$('panel').classList.contains('hidden')) closePanel();
   if (e.code === 'Space') e.preventDefault();
@@ -777,6 +849,7 @@ function interact() {
   if (nearNpc === npcs.collector) openCollector();
   else if (nearNpc === npcs.armory) openShop();
 }
+$('panel').addEventListener('click', (e) => { if (e.target.closest('button')) sfx.click(); });
 function openPanel(html) {
   $('panelBody').innerHTML = html;
   $('panel').classList.remove('hidden');
@@ -813,7 +886,7 @@ function openCollector() {
   if (b) b.onclick = () => {
     const n = player.fossils;
     save.gold += n * GOLD_PER_FOSSIL; save.fossilsSold += n; player.fossils = 0;
-    writeSave(); sfx.coin(); updateHud();
+    writeSave(); sfx.sell(); updateHud();
     toast(`+${n * GOLD_PER_FOSSIL} gold!`, '#ffd740');
     openCollector();
   };
@@ -851,7 +924,7 @@ function openShop() {
     save.slots[empty >= 0 ? empty : shopSlot] = g.id;
     player.activeSlot = save.slots.indexOf(g.id);
     equipGun(g.id);
-    writeSave(); sfx.coin(); updateHud();
+    writeSave(); sfx.buy(); updateHud();
     toast(`Bought ${g.name}!`, '#4fc3f7');
     openShop();
   }));
@@ -989,10 +1062,15 @@ function updatePlayer(dt) {
 
   // jump / gravity
   const ground = heightAt(player.pos.x, player.pos.z);
-  if (keys.Space && player.onGround) { player.velY = 9; player.onGround = false; a.play('Jump', 0.1, 1, true); }
+  if (keys.Space && player.onGround) { player.velY = 9; player.onGround = false; a.play('Jump', 0.1, 1, true); sfx.step(0.8, 0.4); }
   player.velY -= 25 * dt;
   player.pos.y += player.velY * dt;
-  if (player.pos.y <= ground) { player.pos.y = ground; player.velY = 0; player.onGround = true; }
+  if (player.pos.y <= ground) { if (!player.onGround) sfx.step(0.7, 0.5); player.pos.y = ground; player.velY = 0; player.onGround = true; }
+  // footsteps
+  if (moving && player.onGround) {
+    player.stepT -= dt;
+    if (player.stepT <= 0) { player.stepT = sprint && !player.aiming ? 0.24 : 0.36; sfx.step(clamp(2.4 / Math.sqrt(a.length), 0.8, 1.3), sprint ? 0.4 : 0.3); }
+  } else player.stepT = 0;
 
   if (player.onGround) a.play(moving ? (sprint && !player.aiming ? 'Run' : 'Walk') : 'Idle', 0.2, moving ? (sprint ? 1.3 : 1.4) : 1);
   a.root.position.copy(player.pos);
@@ -1011,7 +1089,7 @@ function updatePlayer(dt) {
   if (player.cooldown > 0) player.cooldown -= dt;
   if (player.reloading > 0) {
     player.reloading -= dt;
-    if (player.reloading <= 0) { player.reloading = 0; player.ammo[g.id] = g.mag; updateGunHud(); }
+    if (player.reloading <= 0) { player.reloading = 0; player.ammo[g.id] = g.mag; sfx.reloadDone(); updateGunHud(); }
   }
   if (g && locked && player.triggerHeld && (g.auto || player.triggerFresh)) { fire(); player.triggerFresh = false; }
 }
@@ -1077,6 +1155,7 @@ function loop() {
     updateFossils(dt);
     updateTracers(dt);
     updateNpcs(dt);
+    updateAmbience();
     updateCamera(dt);
     updateLabels();
     hudTimer -= dt;
@@ -1097,7 +1176,7 @@ function loop() {
 // ===========================================================================
 async function boot() {
   loadSave();
-  await loadAll();
+  await Promise.all([loadAll(), loadSounds()]);
   prepareTemplates();
   for (const [k, cfg] of Object.entries(NATURE)) scatter(k, cfg);
   buildCamp();
@@ -1134,7 +1213,7 @@ async function boot() {
     renderer.domElement.requestPointerLock();
     toast('Hunt dinos 🦖 → collect 🦴 → sell at the Fossil Collector 🪙');
   };
-  window.__game = { fire, player, dinos, save, fossils, spawnDino, damageDino, openShop, openCollector, camera };
+  window.__game = { fire, buffers, playSound, player, dinos, save, fossils, spawnDino, damageDino, openShop, openCollector, camera };
   window.done = 1;
 }
 loop();
