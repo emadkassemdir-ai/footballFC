@@ -86,7 +86,11 @@ function heightAt(x, z) {
 // ===========================================================================
 // Asset loading
 // ===========================================================================
-const loader = new GLTFLoader();
+// Hosts that can't serve .glb/.gltf files get the same models repackaged as self-contained .json
+// (the page opts in with <meta name="asset-format" content="json">).
+const manager = new THREE.LoadingManager();
+if (document.querySelector('meta[name="asset-format"][content="json"]')) manager.setURLModifier((u) => u.replace(/\.(glb|gltf)$/, '.json'));
+const loader = new GLTFLoader(manager);
 let loadedCount = 0, totalCount = 0;
 function load(url) {
   totalCount++;
