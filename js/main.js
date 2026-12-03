@@ -1,6 +1,6 @@
-import * as THREE from 'three';
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
+import * as THREE from '../lib/three.module.js';
+import { GLTFLoader } from '../lib/addons/loaders/GLTFLoader.js';
+import * as SkeletonUtils from '../lib/addons/utils/SkeletonUtils.js';
 import { DINOS, RARITIES, GUNS, GOLD_PER_FOSSIL, FINISHES, CATEGORIES } from './data.js';
 
 // ===========================================================================
@@ -14,8 +14,29 @@ const lerpAngle = (a, b, t) => { let d = ((b - a + Math.PI) % (Math.PI * 2)) - M
 const WORLD_R = 250;   // playable radius
 const CAMP_R = 26;     // safe zone radius (dinos can't enter)
 
-const renderer = new THREE.WebGLRenderer({ antialias: true });
-renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+// Start the 3D renderer. Some browsers or devices can't create a WebGL context (graphics acceleration
+// turned off, an old GPU, some in-app browsers); show a clear message instead of hanging on "Loading".
+function makeRenderer() {
+  for (const opts of [{ antialias: true }, { antialias: false }, { antialias: false, powerPreference: 'low-power', failIfMajorPerformanceCaveat: false }]) {
+    try {
+      const probe = document.createElement('canvas');
+      if (!(probe.getContext('webgl2') || probe.getContext('webgl'))) return null;
+      return new THREE.WebGLRenderer(opts);
+    } catch (e) { /* try the next, simpler setting */ }
+  }
+  return null;
+}
+const renderer = makeRenderer();
+if (!renderer) {
+  document.getElementById('loadText').innerHTML = '<b>Your browser couldn\u2019t start 3D graphics (WebGL), so the game can\u2019t run here.</b><br>'
+    + 'Try turning on hardware / graphics acceleration in your browser settings, updating the browser, or opening the game in Chrome, Edge, Firefox or Safari.';
+  document.querySelector('#loading .bar').style.display = 'none';
+  await new Promise(() => {}); // stop here quietly
+}
+renderer.domElement.addEventListener('webglcontextlost', (e) => { e.preventDefault(); }); // let three.js restore it
+// Phones start at a lower resolution; adaptQuality() lowers it further if the game runs slowly.
+let pixelRatio = Math.min(devicePixelRatio, matchMedia('(pointer: coarse)').matches ? 1.5 : 2);
+renderer.setPixelRatio(pixelRatio);
 renderer.setSize(innerWidth, innerHeight);
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -217,9 +238,12 @@ class DinoActor {
   }
   // Ray vs. oriented box; returns distance or null
   raycast(ray) {
+    this.root.updateMatrixWorld(); // use where the dino is now, not where it was last frame
     const inv = new THREE.Matrix4().copy(this.root.matrixWorld).invert();
     const local = ray.clone().applyMatrix4(inv);
-    const box = new THREE.Box3(this.center.clone().sub(this.half), this.center.clone().add(this.half));
+    // thin dinos (e.g. a raptor seen head-on) get a slightly wider box so fair shots count
+    const half = this.half.clone().max(new THREE.Vector3(0.5, 0.5, 0.5));
+    const box = new THREE.Box3(this.center.clone().sub(half), this.center.clone().add(half));
     const p = local.intersectBox(box, new THREE.Vector3());
     if (!p) return null;
     const crit = p.z > this.center.z + this.half.z * 0.55; // front of the body = head
@@ -345,23 +369,32 @@ const SFX_NAMES = ['shot_pistol', 'shot_rifle', 'shot_shotgun', 'shot_sniper', '
   'shot_carbine_1', 'shot_carbine_2', 'hitmarker', 'hurt_1', 'hurt_2', 'roar_1', 'roar_2', 'roar_3', 'pickup', 'sell', 'buy', 'equip',
   'reload_start', 'reload_end', 'click', 'campfire', 'bite', 'step_0', 'step_1', 'step_2', 'step_3'];
 const buffers = {};
+const rawSounds = {}; // downloaded bytes, decoded once audio is allowed to start
 function ac() {
+  // Browsers only allow audio after the player interacts, so the context is created on the PLAY click.
   if (!actx) {
     try {
       actx = new (window.AudioContext || window.webkitAudioContext)();
       master = actx.createGain(); master.gain.value = 0.8; master.connect(actx.destination);
+      decodeSounds();
     } catch (e) { actx = null; }
   }
   if (actx && actx.state === 'suspended') actx.resume().catch(() => {});
   return actx;
 }
 function loadSounds() {
-  const a = ac(); if (!a) return Promise.resolve();
   return Promise.all(SFX_NAMES.map((n) => fetch('assets/sfx/' + n + '.mp3')
-    .then((r) => r.arrayBuffer())
-    .then((b) => new Promise((res, rej) => a.decodeAudioData(b, res, rej)))
-    .then((buf) => { buffers[n] = buf; })
+    .then((r) => (r.ok ? r.arrayBuffer() : null))
+    .then((b) => { if (b) rawSounds[n] = b; if (actx) decodeSounds(); })
     .catch(() => {})));
+}
+function decodeSounds() {
+  for (const n of Object.keys(rawSounds)) {
+    const bytes = rawSounds[n]; delete rawSounds[n];
+    try {
+      actx.decodeAudioData(bytes, (buf) => { buffers[n] = buf; }, () => {});
+    } catch (e) { /* skip a sound this browser can't decode */ }
+  }
 }
 // Pick a random variant: 'shot_smg' -> shot_smg_1..5
 function variant(name) {
@@ -1159,9 +1192,30 @@ function updateNpcs(dt) {
 }
 
 let hudTimer = 0;
+// Automatic quality: if frames are slow (under ~25 fps) for a couple of seconds, step the quality down.
+const perf = { t: 0, frames: 0, level: 0 };
+function adaptQuality(rawDt) {
+  if (!playing || perf.level >= 3) return;
+  perf.t += rawDt; perf.frames++;
+  if (perf.t < 2.5) return;
+  const fps = perf.frames / perf.t;
+  perf.t = 0; perf.frames = 0;
+  if (fps >= 25) return;
+  perf.level++;
+  if (perf.level === 1 || perf.level === 3) {
+    pixelRatio = Math.max(0.6, pixelRatio * 0.7);
+    renderer.setPixelRatio(pixelRatio);
+  } else if (perf.level === 2) {
+    sun.castShadow = false; // shadows are the most expensive part of a frame
+    scene.fog.far = 260; camera.far = 300; camera.updateProjectionMatrix();
+  }
+}
+
 function loop() {
   requestAnimationFrame(loop);
-  const dt = Math.min(clock.getDelta(), 0.05);
+  const rawDt = clock.getDelta();
+  const dt = Math.min(rawDt, 0.05);
+  adaptQuality(rawDt);
   const now = clock.elapsedTime;
   if (playing) {
     updatePlayer(dt);
@@ -1288,7 +1342,7 @@ async function boot() {
     if (touchMode) $('touch').classList.remove('hidden');
     toast('Hunt dinos 🦖 → collect 🦴 → sell at the Fossil Collector 🪙');
   };
-  window.__game = { fire, buffers, playSound, player, dinos, save, fossils, spawnDino, damageDino, openShop, openCollector, camera };
+  window.__game = { THREE, heightAt, DINOS, fire, buffers, playSound, player, dinos, save, fossils, spawnDino, damageDino, openShop, openCollector, camera };
   window.done = 1;
 }
 loop();
