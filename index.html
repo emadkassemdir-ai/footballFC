@@ -1,11 +1,86 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta http-equiv="refresh" content="0; url=game/index.html">
-<title>World Football 3D</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dino Fossil Hunter</title>
+<link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-<p><a href="game/index.html">Play World Football 3D</a></p>
+<div id="game"></div>
+
+<!-- Loading -->
+<div id="loading" class="screen">
+  <h1>🦖 Dino Fossil Hunter</h1>
+  <div class="bar"><div id="loadFill"></div></div>
+  <p id="loadText">Loading models…</p>
+</div>
+
+<!-- Title / species select -->
+<div id="title" class="screen hidden">
+  <h1>🦖 Dino Fossil Hunter</h1>
+  <p class="sub">Play as a dino. Hunt dinos. Collect fossils. Sell them to the Fossil Collector at <b>5 gold each</b>. Buy all <b>50 guns</b>.</p>
+  <h3>Choose your dino</h3>
+  <div id="speciesList"></div>
+  <button id="playBtn" class="big">PLAY</button>
+  <div class="controls">
+    <span><b>WASD</b> move</span><span><b>Shift</b> sprint</span><span><b>Space</b> jump</span>
+    <span><b>Mouse</b> aim</span><span><b>Left click</b> shoot</span><span><b>Right click</b> aim / scope</span>
+    <span><b>R</b> reload</span><span><b>1-4</b> switch gun</span><span><b>E</b> talk / shop</span><span><b>M</b> mute</span>
+  </div>
+  <p class="touchHelp">On a phone: left thumb moves, drag the right side to look, 🔫 shoots, ✋ talks / shops.</p>
+  <p class="tiny">Models: Quaternius (CC0) via GitHub. See CREDITS.md.</p>
+</div>
+
+<!-- HUD -->
+<div id="hud" class="hidden">
+  <div id="topLeft">
+    <div class="stat gold">🪙 <span id="goldVal">0</span></div>
+    <div class="stat fossil">🦴 <span id="fossilVal">0</span> <small>carried</small></div>
+    <div class="hpwrap"><div id="hpFill"></div><span id="hpText">100</span></div>
+  </div>
+  <canvas id="minimap" width="180" height="180"></canvas>
+  <div id="crosshair"><i></i><i></i><i></i><i></i></div>
+  <div id="hitmarker">✕</div>
+  <div id="scope"></div>
+  <div id="prompt"></div>
+  <div id="killfeed"></div>
+  <div id="gunBox">
+    <div id="gunName">Field Pistol</div>
+    <div id="ammo"><span id="ammoMag">12</span> / ∞</div>
+    <div id="slots"></div>
+  </div>
+  <div id="hurt"></div>
+  <div id="labels"></div>
+  <div id="dmgNums"></div>
+  <div id="toast"></div>
+</div>
+
+<!-- Touch controls (shown on phones/tablets) -->
+<div id="touch" class="hidden">
+  <div id="lookZone"></div>
+  <div id="stick"><div id="knob"></div></div>
+  <div id="tButtons">
+    <button id="tFire" aria-label="Shoot">🔫</button>
+    <button id="tAim" aria-label="Aim">🎯</button>
+    <button id="tJump" aria-label="Jump">⤒</button>
+    <button id="tReload" aria-label="Reload">R</button>
+    <button id="tAct" aria-label="Talk or shop">✋</button>
+    <button id="tGun" aria-label="Switch gun">⇄</button>
+  </div>
+</div>
+
+<div id="paused" class="screen hidden"><h2>Paused</h2><p>Click to keep hunting</p></div>
+<div id="dead" class="screen hidden"><h2>🦖 You got eaten!</h2><p>You dropped your carried fossils. Respawning at camp…</p></div>
+
+<!-- Panels -->
+<div id="panel" class="hidden">
+  <div class="panelInner">
+    <button id="panelClose">✕</button>
+    <div id="panelBody"></div>
+  </div>
+</div>
+
+<script type="module" src="js/main.js"></script>
 </body>
 </html>
