@@ -325,3 +325,11 @@ tr.owned td:first-child { color: #9bd36a; }
 #paused #quitBtn { margin-top: 16px; font-size: 18px; padding: 10px 30px; background: #4fc3f7; color: #002233; box-shadow: 0 4px 0 #1b6a8a; }
 @media (max-width: 760px) { #modeHud { top: 200px; max-width: 90vw; font-size: 13px; } #board { top: 230px; } }
 @media (pointer: coarse) { #ability { bottom: 190px; width: 52px; height: 52px; font-size: 24px; } }
+
+/* win popup when a mode's goal is reached */
+.winPop { text-align: center; }
+.winPop .winIcon { font-size: 64px; line-height: 1; animation: winBounce 0.9s ease-out; }
+.winPop h2 { font-size: 34px; margin: 6px 0 4px; color: #ffd740; }
+.winPop .winTitle { font-size: 20px; font-weight: 700; margin: 0 0 6px; }
+.winPop .btnRow { justify-content: center; }
+@keyframes winBounce { 0% { transform: scale(0.2) rotate(-20deg); opacity: 0; } 60% { transform: scale(1.25) rotate(6deg); opacity: 1; } 100% { transform: scale(1) rotate(0); } }

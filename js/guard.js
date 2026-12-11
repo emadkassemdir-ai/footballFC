@@ -50,10 +50,10 @@ const HOSTS = ['emadkassemdir-ai.github.io', 'claudeusercontent.com', 'claude.ai
 const PAGE_PARTS = ['loading', 'title', 'hud', 'touch', 'paused', 'dead', 'panel', 'wm'];
 const PAGE_SEAL = '3e6c4788439f507e549da67a0f41e62e';
 const CODE = {
-  'css/style.css': 'ff160aa0c05025ed326b5e7ea6489ea3',
+  'css/style.css': 'fc48252ff6bf1762e254198a71fa16b6',
   'js/data.js': 'fca55a9c869ca28eefaf2631f1e4dc1f',
-  'js/main.js': 'f65bbb6dab57ea33ee541da5eb6e3611',
-  'js/menu.js': 'e324a85db8a45a7d818f22e933db7dae',
+  'js/main.js': '367a3a0d775acde38c170cbec932242f',
+  'js/menu.js': '48d44c2503f5ff9be60913c6b7ec0d63',
   'js/meta.js': 'b40c5b78f142a6ec32f075f5ad52bc6b',
   'js/net.js': 'fcec4012d7549953858937dfe978786a',
   'js/skins.js': 'c0034f4e1650cff2ba884b2dec96c3a2',

@@ -361,7 +361,7 @@ export function createMenu(api) {
   function results(r) {
     show();
     screen = 'results';
-    const title = r.mode.id === 'roam' ? '⛺ Back at camp' : r.win ? '🏆 Victory!' : r.score || r.kills ? '🏁 Match over' : '💀 Game over';
+    const title = r.mode.id === 'roam' ? '⛺ Back at camp' : r.win || r.cleared ? '🏆 Victory!' : r.score || r.kills ? '🏁 Match over' : '💀 Game over';
     const board = r.board ? `<h3>Scores</h3><div class="lobby">${Object.values(r.board).sort((a, b) => b.kills - a.kills || b.gg - a.gg).map((p) => `<div class="lp"><b>${esc(p.name)}</b><span>${r.mode.id === 'gungame' ? '🔫 ' + Math.min(12, p.gg + 1) + '/12 · ' : ''}${p.kills} kills · ${p.deaths} deaths</span></div>`).join('')}</div>` : '';
     panel(`<h2>${title}</h2><p class="muted">${r.mode.icon} ${r.mode.name} · <span style="color:${r.diff.color}">${r.diff.name}</span> · ${esc(r.reason || '')}</p>
       <div class="statRow big"><span>🎯 ${r.kills} kills</span><span>🦴 ${r.fossils} fossils</span>${r.score ? `<span>🏅 score ${r.score}</span>` : ''}</div>
