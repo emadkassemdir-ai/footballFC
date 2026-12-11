@@ -17,10 +17,10 @@ const ORIGINAL = 'https://emadkassemdir-ai.github.io/footballFC/';
 const WATERMARK = '© emadkassemdir-ai · Dino Fossil Hunter · made with Claude';
 const HOSTS = ['emadkassemdir-ai.github.io', 'claudeusercontent.com', 'claude.ai', 'claude.site', 'localhost', '127.0.0.1'];
 const PAGE_PARTS = ['loading', 'title', 'hud', 'touch', 'paused', 'dead', 'panel', 'wm'];
-const PAGE_SEAL = '55eb0a24f670713968b930f554964d98';
+const PAGE_SEAL = 'a7fa463651c3a56ff34f09e2bcc96e2b';
 const CODE = {
   'css/style.css': '8b844858ecf78cddfc94f5320d9243ff',
-  'js/data.js': '715ddf6793050565ccdb6dd1d8a7bacf',
+  'js/data.js': '3cadc46c86c755a5908fb22cb679109a',
   'js/main.js': 'a4f9aae4bb833b7cff1ac3334cdb1ce7',
 };
 const FILES = {
@@ -34,18 +34,18 @@ const FILES = {
   'assets/camp/Container_Green.json': '9f4ff65bd7602acf7911566b57114d35',
   'assets/camp/WaterTower.gltf': '8979fead8fbc6d7cdbbf09074903ddad',
   'assets/camp/WaterTower.json': 'ab7c0634fe42e7523de55337b83c5a11',
-  'assets/dinos/Apatosaurus.glb': '635ef7c47243030667cdd2acf9717cc4',
-  'assets/dinos/Apatosaurus.json': '5d5d9c7da85238484b9f1a92f3c75a2a',
+  'assets/dinos/Brachiosaurus.glb': '0b31ac485504a4143fad9b13a12e9cbb',
+  'assets/dinos/Brachiosaurus.json': 'b18d97fdbd67ddcc78da135d068abff5',
   'assets/dinos/Parasaurolophus.glb': 'b1c0037a9d5d733a33ab35d678cd36a7',
   'assets/dinos/Parasaurolophus.json': 'e851caf636e1cbcfbc70239c8198445c',
-  'assets/dinos/Stegosaurus.glb': '25bfac2a4ffc4292ba6a35dc6c340b35',
-  'assets/dinos/Stegosaurus.json': 'ecd514cb42974a9b6f148475c7c6b2f4',
+  'assets/dinos/Stegosaurus.glb': '08d31dd1738c5b61906f845e25b65197',
+  'assets/dinos/Stegosaurus.json': 'b6fde3d3c06e6448f78cb1745b0fc574',
   'assets/dinos/Trex.glb': '21d81f62dd8502829f734d2db5bbcf8d',
   'assets/dinos/Trex.json': '2a42d911376de577ff08e71fe4b1ea4a',
-  'assets/dinos/Triceratops.glb': 'd6bc56d07c6420cc2a68b501dc4218b7',
-  'assets/dinos/Triceratops.json': 'ea34c8e7c9f7308abbfc1608ab7ad8d5',
-  'assets/dinos/Velociraptor.glb': '2aa6df01f7156ea18e913f408db8c267',
-  'assets/dinos/Velociraptor.json': 'f81e20ef71f04372fba575c286a83157',
+  'assets/dinos/Triceratops.glb': 'aec9d10b8aeea38a8c0196bdaaed3434',
+  'assets/dinos/Triceratops.json': 'f280d180152c0bce8fc9c722625f8fbd',
+  'assets/dinos/Velociraptor.glb': 'a7bb0c08e10bbf5f8bca47d4a2e48dee',
+  'assets/dinos/Velociraptor.json': 'bc97908d774d23ef0bd5da1f8761cd56',
   'assets/guns/AssaultRifle2_1.glb': '210bd28ca2f2180fac0a6da7ce920a25',
   'assets/guns/AssaultRifle2_1.json': '91033b725b15301afbae61eb655d5e75',
   'assets/guns/AssaultRifle2_2.glb': '7f48fc1fe2a2470e44462bf8f1eee343',

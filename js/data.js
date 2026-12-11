@@ -40,8 +40,8 @@ export const DINOS = [
     temper: 'defensive', damage: 20, attackRange: 5,
   },
   {
-    id: 'Apatosaurus', name: 'Apatosaurus', file: 'Apatosaurus.glb', rarity: 'Rare',
-    record: 'Rare: only a handful of good skeletons, often found in pieces.',
+    id: 'Brachiosaurus', name: 'Brachiosaurus', file: 'Brachiosaurus.glb', rarity: 'Rare',
+    record: 'Rare: only a few partial skeletons of Brachiosaurus altithorax are known.',
     hp: 300, fossils: 4, weight: 15, length: 17, walk: 2.0, run: 5,
     temper: 'defensive', damage: 30, attackRange: 7,
   },

@@ -7,7 +7,7 @@ sell them to the **Fossil Collector** for gold, and work your way up through **5
 It won't run straight from `file://` because the browser blocks module/model loading there.
 
 ## How it works
-- **Choose your dino** (Triceratops, Stegosaurus, Apatosaurus, T. rex, Parasaurolophus or Velociraptor).
+- **Choose your dino** (Triceratops, Stegosaurus, Brachiosaurus, T. rex, Parasaurolophus or Velociraptor).
 - **Shoot dinos** → they drop 🦴 fossils → walk over them to pick them up.
 - **Fossil Collector** (at camp): **1 fossil = 5 gold**.
 - **Rarity is based on real life**: how rare each dinosaur's fossils are. Rarer dinos have more HP, drop more fossils and spawn less often (further from camp).
@@ -16,7 +16,7 @@ It won't run straight from `file://` because the browser blocks module/model loa
 |---|---|---|---|---|
 | Triceratops | Common | 80 | 1 | Fights back |
 | Stegosaurus | Uncommon | 150 | 2 | Fights back |
-| Apatosaurus | Rare | 300 | 4 | Fights back |
+| Brachiosaurus | Rare | 300 | 4 | Fights back |
 | Tyrannosaurus rex | Epic | 480 | 7 | Hunts you |
 | Parasaurolophus | Mythic | 620 | 10 | Runs away |
 | Velociraptor | Legendary | 800 | 15 | Hunts you |

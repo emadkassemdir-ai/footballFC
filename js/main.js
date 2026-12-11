@@ -15,7 +15,7 @@ import { DINOS, RARITIES, GUNS, GOLD_PER_FOSSIL, FINISHES, CATEGORIES } from './
 import { verify, watch, onBurst } from './guard.js';
 
 // Protection: first make sure the protection file itself is untouched, then let it check everything else.
-const GUARD_SEAL = '4057c289ee11840a761438ab3749e7e6';
+const GUARD_SEAL = '7e63b566cede897b7a8d2a742d9e22d1';
 function sealOf(text) {
   const bytes = new TextEncoder().encode(text.replace(/\r\n?/g, '\n'));
   let a1 = 0xdeadbeef ^ 7, a2 = 0x41c6ce57 ^ 7, b1 = 0xdeadbeef ^ 1337, b2 = 0x41c6ce57 ^ 1337;
