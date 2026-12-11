@@ -15,7 +15,7 @@ import { DINOS, RARITIES, GUNS, GOLD_PER_FOSSIL, FINISHES, CATEGORIES } from './
 import { verify, watch, onBurst } from './guard.js';
 
 // Protection: first make sure the protection file itself is untouched, then let it check everything else.
-const GUARD_SEAL = '19a9f80d12d58fb1694254571d1c3fd5';
+const GUARD_SEAL = 'b811eadb269f9ba90c5923d7c1f09862';
 function sealOf(text) {
   const bytes = new TextEncoder().encode(text.replace(/\r\n?/g, '\n'));
   let a1 = 0xdeadbeef ^ 7, a2 = 0x41c6ce57 ^ 7, b1 = 0xdeadbeef ^ 1337, b2 = 0x41c6ce57 ^ 1337;
@@ -255,6 +255,9 @@ class DinoActor {
     }
     if (this.actions.Jump) { this.actions.Jump.setLoop(THREE.LoopOnce); this.actions.Jump.clampWhenFinished = true; }
     if (this.actions.Death) { this.actions.Death.setLoop(THREE.LoopOnce); this.actions.Death.clampWhenFinished = true; }
+    // Models that come without animations (e.g. the realistic T-rex) get simple movement made in code.
+    this.static = !t.clips.length;
+    this.fake = 'Idle'; this.fakeSpeed = 1; this.fakeT = 0;
     // Hit box in local space (model faces +Z).
     this.half = new THREE.Vector3(t.size.x * scale * 0.5, t.size.y * scale * 0.5, t.size.z * scale * 0.5);
     this.center = new THREE.Vector3(0, this.half.y, ((t.box.min.z + t.box.max.z) * 0.5) * scale);
@@ -264,6 +267,12 @@ class DinoActor {
     this.play('Idle');
   }
   play(name, fade = 0.2, speed = 1, force = false) {
+    if (this.static) {
+      if (this.fake === 'Death' && !force) return; // stays down
+      if (this.fake !== name || force) { this.fake = name; this.fakeT = 0; }
+      this.fakeSpeed = speed;
+      return;
+    }
     const a = this.actions[name] || this.actions.Idle;
     if (!a) return;
     a.timeScale = speed;
@@ -276,7 +285,33 @@ class DinoActor {
     for (const m of this.mats) { if (m.emissive) { m.emissive.setHex(color); } }
     this.flashT = 0.08;
   }
+  // Stomping, breathing and falling over for models without animations.
+  fakeMotion(dt) {
+    const m = this.model, s = this.scale, h = this.height;
+    this.fakeT += dt;
+    const t = this.fakeT;
+    m.position.set(0, 0, 0); m.rotation.set(0, 0, 0); m.scale.setScalar(s);
+    if (this.fake === 'Walk' || this.fake === 'Run') {
+      const run = this.fake === 'Run';
+      const phase = t * Math.PI * (run ? 2.2 : 1.3) * this.fakeSpeed;
+      m.position.y = Math.abs(Math.sin(phase)) * h * (run ? 0.035 : 0.02);
+      m.rotation.z = Math.sin(phase) * (run ? 0.05 : 0.035);
+      m.rotation.x = (run ? 0.07 : 0.02) + Math.sin(phase * 2) * 0.015;
+      m.rotation.y = Math.sin(phase) * 0.03;
+    } else if (this.fake === 'Death') {
+      const k = Math.min(1, t / 0.9), e = k * k * (3 - 2 * k);
+      m.rotation.z = e * Math.PI / 2;
+      m.position.y = Math.sin(e * Math.PI / 2) * this.half.x * 0.9;
+    } else if (this.fake === 'Jump') {
+      m.rotation.x = -0.12 * Math.sin(Math.min(1, t / 0.5) * Math.PI);
+    } else {
+      m.scale.y = s * (1 + 0.012 * Math.sin(t * 1.7));
+      m.rotation.y = Math.sin(t * 0.45) * 0.04;
+      m.rotation.x = Math.sin(t * 0.3) * 0.015;
+    }
+  }
   update(dt) {
+    if (this.static) this.fakeMotion(dt);
     this.mixer.update(dt);
     if (this.flashT > 0) {
       this.flashT -= dt;
@@ -731,7 +766,7 @@ function killDino(d) {
   d.label.style.display = 'none';
   sfx.dinoDeath(d.def, d.pos);
   const a = d.actor;
-  if (a.actions.Death) a.play('Death', 0.15, 1, true); else a.play('Idle');
+  if (a.actions.Death || a.static) a.play('Death', 0.15, 1, true); else a.play('Idle');
   save.kills++;
   killfeed(`🎯 ${d.def.name} <span style="color:${RARITIES[d.def.rarity].color}">(${d.def.rarity})</span> +${d.def.fossils} 🦴`);
   // Drop fossils

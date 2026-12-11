@@ -21,7 +21,7 @@ const PAGE_SEAL = '55eb0a24f670713968b930f554964d98';
 const CODE = {
   'css/style.css': '8b844858ecf78cddfc94f5320d9243ff',
   'js/data.js': '715ddf6793050565ccdb6dd1d8a7bacf',
-  'js/main.js': '8b690de014fcdeb71850bcfdc30c04af',
+  'js/main.js': 'a4f9aae4bb833b7cff1ac3334cdb1ce7',
 };
 const FILES = {
   'assets/camp/Barrel.gltf': 'f79266eebd4470ba9403373baa993b9a',
@@ -40,8 +40,8 @@ const FILES = {
   'assets/dinos/Parasaurolophus.json': 'e851caf636e1cbcfbc70239c8198445c',
   'assets/dinos/Stegosaurus.glb': '25bfac2a4ffc4292ba6a35dc6c340b35',
   'assets/dinos/Stegosaurus.json': 'ecd514cb42974a9b6f148475c7c6b2f4',
-  'assets/dinos/Trex.glb': '6188bd287ac665a544be58d817a5e96b',
-  'assets/dinos/Trex.json': '57815df56f6871f26523ae92e5948f86',
+  'assets/dinos/Trex.glb': '6cd78cd153a5a77e405fb43fe484cc6e',
+  'assets/dinos/Trex.json': 'b51283c4ee81da3844b029b6d0dcdada',
   'assets/dinos/Triceratops.glb': 'd6bc56d07c6420cc2a68b501dc4218b7',
   'assets/dinos/Triceratops.json': 'ea34c8e7c9f7308abbfc1608ab7ad8d5',
   'assets/dinos/Velociraptor.glb': '2aa6df01f7156ea18e913f408db8c267',
