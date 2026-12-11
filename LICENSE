@@ -1,0 +1,12 @@
+Copyright (c) 2026 emadkassemdir-ai. All rights reserved.
+
+Dino Fossil Hunter (the game, its code, design and text) is proprietary.
+No permission is granted to copy, modify, rehost, rebrand, publish, distribute,
+sublicense or sell it, in whole or in part, without written permission from the
+owner, GitHub user emadkassemdir-ai.
+
+Viewing this repository on GitHub does not grant any license.
+
+Third-party files are not covered by this notice and keep their own licenses:
+three.js in lib/ (MIT License, Copyright 2010-2024 three.js authors), and the
+3D models and sound effects listed in CREDITS.md (CC0 and CC BY licenses).
