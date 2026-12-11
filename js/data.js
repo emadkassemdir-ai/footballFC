@@ -199,3 +199,107 @@ export const GUNS = GUN_LIST.map(([name, model, cat, finish], i) => {
     price,
   };
 });
+
+// ---------------------------------------------------------------------------
+// The world: Ember Valley, its landmarks and its story (journal pages)
+// ---------------------------------------------------------------------------
+export const INTRO = {
+  title: 'Welcome to Ember Valley',
+  text: [
+    'Three years ago a meteor nobody saw coming, the <b>Amber Star</b>, fell into this valley. It did not just leave a crater. It cracked time.',
+    'Glowing <b>rifts</b> opened across the valley, and dinosaurs from 70 million years ago walked out of them. Forests from another age grew overnight. A volcano that had been asleep for ten thousand years woke up.',
+    'You came through a rift too: a dinosaur who woke up thinking like a person. <b>Sam Marrow</b>, the last researcher still in the valley, strapped a gun harness to you and made you a deal.',
+    'Rift energy turns every dinosaur that falls into fossil within seconds. Sam needs those fossils to charge the <b>Rift Engine</b>, the machine that could close the rifts for good. Bring them to camp: <b>5 gold each</b>.',
+    'The old expedition left journal pages all over the valley. Follow the amber beams of light to find them.',
+  ],
+};
+
+// Landmarks (x, z in metres from camp). page = index into PAGES found there.
+export const LANDMARKS = [
+  { id: 'camp', name: "Marrow's Camp", sub: 'Safe zone · Sell fossils · Buy guns', x: 0, z: 0, r: 30, page: 0, icon: '⛺' },
+  { id: 'outpost', name: 'Old Research Outpost', sub: 'Abandoned the night the first rift opened', x: 170, z: 40, r: 40, page: 1, px: 8, pz: 6, icon: '📡' },
+  { id: 'stones', name: 'The Standing Stones', sub: 'Older than anyone can explain', x: 300, z: -170, r: 40, page: 2, px: 0, pz: 0, icon: '🗿' },
+  { id: 'elder', name: 'The Elder Tree', sub: 'Heart of the Fern Forest', x: 30, z: 330, r: 45, page: 3, px: 7, pz: -5, icon: '🌳' },
+  { id: 'lake', name: 'Bone Lake', sub: 'Where the giants come to drink', x: -20, z: -330, r: 130, page: 4, px: 0, pz: 0, icon: '💧' },
+  { id: 'ribcage', name: 'The Bone Field', sub: 'Giant bones, turned to stone in a week', x: 165, z: -285, r: 40, page: 5, px: 0, pz: 4, icon: '🦴' },
+  { id: 'crater', name: 'Amber Star Crater', sub: 'Where the meteor fell', x: 340, z: 290, r: 75, page: 6, px: 15, pz: 8, icon: '☄️' },
+  { id: 'volcano', name: 'Mount Cinder', sub: 'The mountain woke the same day', x: -390, z: 60, r: 180, page: 7, px: 31, pz: 0, icon: '🌋' },
+  { id: 'rift', name: 'The Rift Scar', sub: 'The largest rift in the valley', x: -290, z: 410, r: 55, page: 8, px: 10, pz: -8, icon: '🌀' },
+];
+
+// Broad regions of the valley (shown when you walk into them)
+export const REGIONS = {
+  meadow: { name: 'Camp Meadow', sub: 'Safe-ish. Mostly.' },
+  plains: { name: 'The Amber Plains', sub: 'Open grassland · Triceratops and Stegosaurus herds' },
+  forest: { name: 'The Fern Forest', sub: 'Ancient trees · Parasaurolophus country' },
+  lake: { name: 'The Bone Lake Wetlands', sub: 'Shallow water · Brachiosaurus feed here' },
+  high: { name: 'The Ash Highlands', sub: 'Volcanic slopes · T. rex hunting grounds' },
+};
+
+// Where each species prefers to live (landmark id): more of them spawn nearby.
+export const HABITATS = {
+  Triceratops: ['outpost', 'stones'], Stegosaurus: ['stones', 'outpost'], Brachiosaurus: ['lake', 'ribcage'],
+  Trex: ['volcano', 'crater'], Parasaurolophus: ['elder', 'lake'], Velociraptor: ['rift', 'crater'],
+};
+
+export const PAGES = [
+  {
+    title: 'A note pinned to the camp noticeboard', author: 'Sam Marrow',
+    text: 'If you are reading this, you made it to camp. Good. The fence keeps the big ones out, and nothing that bites has ever crossed it. Rest here when you are hurt.<br><br>Out there, every dinosaur that dies turns to fossil almost at once. The rifts do that. I buy every fossil you bring, because the Rift Engine runs on them. Bring enough and maybe we can close this whole thing down.<br><br>The rest of my team left their notes all over the valley before they... left. Find them. You will understand more than I can explain. Look for the amber light.',
+  },
+  {
+    title: 'Research log, day 3', author: 'Dr. Ines Okafor, geologist',
+    text: 'The meteor core is not rock. It is a kind of amber, and it hums. Every instrument we point at it goes haywire for a few seconds, then shows readings from a date 66 million years in the past.<br><br>Last night the first rift opened 200 metres from this outpost. A column of orange light, taller than the water tower, and out of it walked a Triceratops. It looked as confused as we were.<br><br>We are pulling back to the meadow. Sam says the meadow feels safer. I do not know how Sam knows that.',
+  },
+  {
+    title: 'Scribbled on a map', author: 'Teo Lindqvist, surveyor',
+    text: 'These stones were here before the expedition. Before the town. Before anything. The carvings on the inside faces show a star falling, a mountain on fire, and animals walking out of light.<br><br>Somebody watched this happen before. A very long time ago. And they built a circle so they would not forget.<br><br>The carvings show a second picture too: the light closing. I wish I could read what made it close.',
+  },
+  {
+    title: 'Botany notes', author: 'Priya Nair, botanist',
+    text: 'The Fern Forest grows almost a metre a night. Cycads, tree ferns, conifers that have not existed for millions of years. And the Elder Tree in the middle: carbon dating says it is older than the meteor. Older than the valley.<br><br>The Parasaurolophus herds sleep around its roots. They call to each other at dawn, a low horn sound you feel in your chest.<br><br>If you get lost in here, walk toward the sound of the herd. They always know the way out.',
+  },
+  {
+    title: 'Found in a jar on the island', author: 'Unknown',
+    text: 'The lake was not here before the Amber Star. It filled overnight, warm and clear, and the bones at the bottom are far too big to belong to anything that lives today.<br><br>The Brachiosaurs come every evening. They lower their necks to drink and the whole lake goes still. They do not mind me. I think they know I am not dangerous.<br><br>Something else lives in the water. Something I have only seen as a ripple. I have stopped swimming.',
+  },
+  {
+    title: 'Field report: the Bone Field', author: 'Dr. Ines Okafor, geologist',
+    text: 'These bones are not ordinary fossils. A week ago they belonged to a living animal, and now they are stone. Rift energy fossilises bone at an impossible speed. That is why every dinosaur you bring down turns into fossil within seconds.<br><br>It also means the fossils are full of rift energy. Sam has a theory: feed enough of them into the right machine and you could push that energy back. Close the rifts from the inside.<br><br>Sam is calling it the Rift Engine. I am calling it the craziest idea I have ever helped build.',
+  },
+  {
+    title: 'Last entry before the crater', author: 'Teo Lindqvist, surveyor',
+    text: 'I reached the impact site. The amber crystals here are taller than houses and they glow brighter at night. I swear one of them has something inside it. Something curled up, like an egg.<br><br>When I put my hand on the crystal, I felt a heartbeat. Slow. Patient.<br><br>I am not going to write down what I think it is. Sam would laugh. But if the Amber Star was not a meteor at all, if it was something sent here, then the rifts are not an accident. They are a door.',
+  },
+  {
+    title: 'Pinned under a rock on the rim', author: 'Priya Nair, botanist',
+    text: 'Mount Cinder woke up the same morning the Amber Star fell. The ash on its slopes is warm all year, and the T. rex pairs nest in it. They are not mindless. They hunt in turns, and they remember faces.<br><br>From up here you can see the whole valley: the forest, the lake, the crater still glowing, and in the north-west the Rift Scar, flickering like a broken lamp.<br><br>I counted eleven small rifts tonight. Last month there were four. They are growing.',
+  },
+  {
+    title: 'The final page', author: 'Dr. Ines Okafor, geologist',
+    text: 'The Rift Scar is the oldest and largest rift in the valley. The raptors come through it in packs, faster every week. I can see the other side when the light flickers: a forest, a red sky, and enormous shapes moving.<br><br>I am going through. Someone has to see where the energy comes from, or the Engine will never work.<br><br>If you find this, tell Sam: the Engine needs <b>10,000 fossils</b>. Not one less. And tell Sam I said thank you for the coffee.',
+  },
+];
+
+// The Rift Engine: Sam's long-term goal, charged by every fossil you sell.
+export const ENGINE = {
+  goal: 10000,
+  milestones: [
+    { at: 250, reward: 150, text: 'The Rift Engine coughs to life. Sam whoops loud enough to scare the birds.' },
+    { at: 1000, reward: 500, text: 'The Engine glows amber. Two small rifts near camp flicker and close.' },
+    { at: 2500, reward: 1200, text: 'The ground hums. Sam says the rifts are shrinking for the first time since the Amber Star fell.' },
+    { at: 5000, reward: 2500, text: 'The Rift Scar dims. For one night, no raptors come through.' },
+    { at: 10000, reward: 6000, text: 'The Rift Engine roars. Across the valley, every rift folds shut at once. Somewhere on the other side, a familiar voice says: "Thank you for the coffee." You did it.' },
+  ],
+};
+
+export const COLLECTOR_LINES = [
+  "Bring me fossils and I'll pay <b>5 gold each</b>. The rarer the dino, the more fossils it drops.",
+  "Every fossil you bring goes straight into the Rift Engine. Well, after I pay you. I'm not a monster.",
+  "Night hunting pays better. The rifts glow brighter after dark and the bones come out heavier. Don't ask me why.",
+  "Stay away from the Rift Scar unless you've got a serious gun. The raptors there hunt in packs.",
+  "Saw a Brachiosaurus at Bone Lake this morning. Taller than the water tower. Beautiful. Terrifying. Mostly beautiful.",
+  "Ines used to say the Amber Star was a door. I used to laugh. I don't laugh much any more.",
+  "If you find any of my team's journal pages, read them. They knew more than they had time to tell me.",
+  "The T. rexes on Mount Cinder remember faces. So try not to miss.",
+];

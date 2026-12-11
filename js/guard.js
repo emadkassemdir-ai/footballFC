@@ -48,11 +48,11 @@ const ORIGINAL = 'https://emadkassemdir-ai.github.io/footballFC/';
 const WATERMARK = '© emadkassemdir-ai · Dino Fossil Hunter · made with Claude';
 const HOSTS = ['emadkassemdir-ai.github.io', 'claudeusercontent.com', 'claude.ai', 'claude.site', 'localhost', '127.0.0.1'];
 const PAGE_PARTS = ['loading', 'title', 'hud', 'touch', 'paused', 'dead', 'panel', 'wm'];
-const PAGE_SEAL = 'a7fa463651c3a56ff34f09e2bcc96e2b';
+const PAGE_SEAL = '28219f1a8e6047b11dbd11e3109dfe9e';
 const CODE = {
-  'css/style.css': '6334c413548f19c7256b7b6255476ba5',
-  'js/data.js': '7f34cf66a18fc718dd93adf8cacd4a07',
-  'js/main.js': '748f0b3c224cf1be24f50ae8497d1ff7',
+  'css/style.css': '15bee2bdda325f9f8f1df142cddec76b',
+  'js/data.js': 'd60594189a1d08295198378ca507c3cf',
+  'js/main.js': '78aa52be74231dcd7baa2ed688a21d74',
 };
 const FILES = {
   'assets/camp/Barrel.gltf': 'f79266eebd4470ba9403373baa993b9a',
@@ -167,9 +167,15 @@ const FILES = {
   'assets/nature/CommonTree_1.bin': '95aa766a31e35cb6d70850d146c33513',
   'assets/nature/CommonTree_1.gltf': '42a969ac53d938b53ee926310f7e36fe',
   'assets/nature/CommonTree_1.json': '608842c36cd261707e126da32d22dd80',
+  'assets/nature/CommonTree_1_far.bin': 'a99104a2e2234b4b869ddad21426e38a',
+  'assets/nature/CommonTree_1_far.gltf': '4b4a5b15af6324872b472cb270530b1d',
+  'assets/nature/CommonTree_1_far.json': 'd0812a937bf9ec57856f6375f3ff8129',
   'assets/nature/CommonTree_3.bin': '3fafe257e6819a74b23ae40bd6e45910',
   'assets/nature/CommonTree_3.gltf': '57f60156d8c0fa91727bba74b7c886c6',
   'assets/nature/CommonTree_3.json': '35b0fdc602d07b7276c4b143d072fab9',
+  'assets/nature/CommonTree_3_far.bin': '111e91db1db1a9577b34adca0e6b5eb1',
+  'assets/nature/CommonTree_3_far.gltf': '5669aefbc7b4b1b2095acbc1ec382cab',
+  'assets/nature/CommonTree_3_far.json': '97efd290f26b59dd91e82bbc796b4010',
   'assets/nature/Fern_1.bin': '09c59df7e9bf538344b99968c0ac88f3',
   'assets/nature/Fern_1.gltf': 'eddad182122ddab54368b550288e203c',
   'assets/nature/Fern_1.json': 'aeaeac0bb5b09cf81505257b24986baa',
@@ -187,9 +193,15 @@ const FILES = {
   'assets/nature/Pine_1.bin': 'e7fa33880893443a1a3f21ab5184501d',
   'assets/nature/Pine_1.gltf': '22003c04b8dbc70176d416276821c9cf',
   'assets/nature/Pine_1.json': '8a1a154aa565bb8086fa22e4548788f2',
+  'assets/nature/Pine_1_far.bin': '0641bcc5e2f4f116e2b65f847dc634ff',
+  'assets/nature/Pine_1_far.gltf': 'e9064f29cfb1199583143b0af25b486d',
+  'assets/nature/Pine_1_far.json': '1c40420f757d6cf4c3510a1e0cd3c241',
   'assets/nature/Pine_3.bin': '7be39c611ad0a76c6b550cf7e3814aec',
   'assets/nature/Pine_3.gltf': 'df96f9db04e302a374242204ba7cda3d',
   'assets/nature/Pine_3.json': 'a792dd10315547526c6396648348ee1b',
+  'assets/nature/Pine_3_far.bin': '6ad9ad785b0e247425d2ee2915969ad0',
+  'assets/nature/Pine_3_far.gltf': 'dee7bfbfcb463e1270359e448344726f',
+  'assets/nature/Pine_3_far.json': '91fdb6b8ab1d8ad024d14975530d3710',
   'assets/nature/Plant_1_Big.bin': '1ac6c186d9d5138371fbc08cd98af510',
   'assets/nature/Plant_1_Big.gltf': '234b25fae2a44136ae46c9b636008a54',
   'assets/nature/Plant_1_Big.json': 'fe5d73731e19e6bc2bdf008f1e842825',
@@ -234,6 +246,12 @@ const FILES = {
   'assets/sfx/step_1.mp3': '7e6411b503c4057477f890282eb1299a',
   'assets/sfx/step_2.mp3': '81f7f677d70349c3b02513ac8a8dbb26',
   'assets/sfx/step_3.mp3': '4a1f82d2ea9da1fc9a897783e4bc0b86',
+  'assets/terrain/ash.jpg': 'd8bb5fdc216576f79d89afb10dbb7a5e',
+  'assets/terrain/dirt.jpg': 'c8f9554664e5c82a50ada7777a90501b',
+  'assets/terrain/grass.jpg': '48c09c358f4514fe2e8706edcebe2757',
+  'assets/terrain/moss.jpg': '951b1d4276a089981e522d9856c1df20',
+  'assets/terrain/rock.jpg': 'c289b92f441d09fd69ac7a4c937b853d',
+  'assets/terrain/sand.jpg': 'b5e0c37757a0a067f6d0b8e2f88c3de6',
   'lib/addons/loaders/GLTFLoader.js': '03f6977cdc1c2361cb1c9cebb2bfc905',
   'lib/addons/utils/BufferGeometryUtils.js': 'd74e221d9ef3f6d91d4f9a2659356355',
   'lib/addons/utils/SkeletonUtils.js': 'bd9ccb45213d9a0517653402358547ae',
