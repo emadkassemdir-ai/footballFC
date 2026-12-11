@@ -15,7 +15,7 @@ No textures, models or sounds were made for this game. Every 3D model and sound 
 | Footsteps, coin bag (sell), reload clicks, equip, UI click | Kenney, *RPG Audio*, CC0 1.0 | [series-ai/jam-ready-assets](https://github.com/series-ai/jam-ready-assets) `kenney-rpg-audio` |
 | three.js r160 + GLTFLoader, SkeletonUtils, meshopt decoder (`lib/`) | three.js authors, MIT | [mrdoob/three.js](https://github.com/mrdoob/three.js) |
 
-Changes made to the assets: the realistic T-rex was reduced from 800,000 to 30,000 triangles with 1024×1024 textures, and it has no animations, so its walking, breathing and falling over are done in code; the nature textures were downscaled to 512×512 to keep the download small, and
+Changes made to the assets: the realistic T-rex was reduced from 800,000 to 30,000 triangles with 1024×1024 textures, and was given a skeleton and walk, run, idle, attack and death animations (it came without any); the nature textures were downscaled to 512×512 to keep the download small, and
 normal maps were dropped. Special-edition gun colours are material tints applied in code. Sound files were converted to mono MP3 so every browser can play them; the game changes their pitch (for example, deeper roars for bigger dinos) at runtime.
 
 Animated Monsters / Dinosaurs by Quaternius: https://www.patreon.com/quaternius
