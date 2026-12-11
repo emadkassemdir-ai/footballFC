@@ -12,10 +12,42 @@ import * as THREE from '../lib/three.module.js';
 import { GLTFLoader } from '../lib/addons/loaders/GLTFLoader.js';
 import * as SkeletonUtils from '../lib/addons/utils/SkeletonUtils.js';
 import { DINOS, RARITIES, GUNS, GOLD_PER_FOSSIL, FINISHES, CATEGORIES } from './data.js';
-import { verify, watch } from './guard.js';
+import { verify, watch, onBurst } from './guard.js';
 
+// Protection: first make sure the protection file itself is untouched, then let it check everything else.
+const GUARD_SEAL = '19a9f80d12d58fb1694254571d1c3fd5';
+function sealOf(text) {
+  const bytes = new TextEncoder().encode(text.replace(/\r\n?/g, '\n'));
+  let a1 = 0xdeadbeef ^ 7, a2 = 0x41c6ce57 ^ 7, b1 = 0xdeadbeef ^ 1337, b2 = 0x41c6ce57 ^ 1337;
+  for (let i = 0; i < bytes.length; i++) {
+    const c = bytes[i];
+    a1 = Math.imul(a1 ^ c, 2654435761); a2 = Math.imul(a2 ^ c, 1597334677);
+    b1 = Math.imul(b1 ^ c, 2654435761); b2 = Math.imul(b2 ^ c, 1597334677);
+  }
+  const fin = (h1, h2) => {
+    h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+    h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+    return (h2 >>> 0).toString(16).padStart(8, '0') + (h1 >>> 0).toString(16).padStart(8, '0');
+  };
+  return fin(a1, a2) + fin(b1, b2);
+}
+async function guardIntact() {
+  try {
+    const res = await fetch(new URL('./guard.js', import.meta.url), { cache: 'no-store' });
+    return !res.ok || sealOf(await res.text()) === GUARD_SEAL; // a network hiccup is not tampering
+  } catch (e) { return true; }
+}
+if (!(await guardIntact())) {
+  document.body.innerHTML = '<div style="position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#0d1a10;color:#f4f1e6;font-family:system-ui,sans-serif;text-align:center;padding:20px">'
+    + '<div><div style="font-size:54px">💥</div><h2>This copy of Dino Fossil Hunter is broken</h2>'
+    + '<p>The game was changed, so it won’t run. Dino Fossil Hunter belongs to <b>emadkassemdir-ai</b>.</p>'
+    + '<a href="https://emadkassemdir-ai.github.io/footballFC/" style="color:#ffc857;font-weight:700">Play the original</a></div></div>';
+  await new Promise(() => {});
+}
 if (!(await verify())) await new Promise(() => {}); // protection check failed: the game never starts
 let stopped = false;
+const halt = () => new Promise(() => {}); // used once the game has broken: stop quietly
+onBurst(() => { stopped = true; playing = false; try { actx && actx.close(); } catch (e) { } });
 
 // ===========================================================================
 // Basic setup
@@ -130,6 +162,7 @@ let loadedCount = 0, totalCount = 0;
 function load(url) {
   totalCount++;
   return loader.loadAsync(url).then((g) => {
+    if (stopped) return halt();
     loadedCount++;
     $('loadFill').style.width = (100 * loadedCount / totalCount) + '%';
     $('loadText').textContent = `Loading models… ${loadedCount}/${totalCount}`;
@@ -1358,8 +1391,8 @@ async function boot() {
     toast('Hunt dinos 🦖 → collect 🦴 → sell at the Fossil Collector 🪙');
   };
   window.__game = { THREE, heightAt, DINOS, fire, buffers, playSound, player, dinos, save, fossils, spawnDino, damageDino, openShop, openCollector, camera };
-  watch(() => { stopped = true; playing = false; try { actx && actx.close(); } catch (e) { } });
+  watch();
   window.done = 1;
 }
 loop();
-boot().catch((e) => { console.error(e); $('loadText').textContent = 'Failed to load: ' + e.message; });
+boot().catch((e) => { if (stopped) return; console.error(e); $('loadText').textContent = 'Failed to load: ' + e.message; });
