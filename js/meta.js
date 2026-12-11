@@ -1,5 +1,5 @@
 /*
- * Dino Fossil Hunter - Copyright (c) 2026 emadkassemdir-ai. All rights reserved.
+ * Shootasaurus - Copyright (c) 2026 emadkassemdir-ai. All rights reserved.
  * Proprietary. No permission is granted to copy, modify, rehost or redistribute
  * this code or the game. See LICENSE.
  *
