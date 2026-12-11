@@ -39,7 +39,7 @@
  */
 // ---------------------------------------------------------------------------
 // Game data: dinosaurs (rarity based on how rare their fossils are in real life)
-// and the 50 guns.
+// and the 60 guns.
 // ---------------------------------------------------------------------------
 
 // Rarity order follows how many good fossil specimens of each animal are known
@@ -53,8 +53,13 @@ export const RARITIES = {
   Epic:      { color: '#ff8a65', order: 3 },
   Mythic:    { color: '#ff5252', order: 4 },
   Legendary: { color: '#ffd740', order: 5 },
+  Exotic:    { color: '#ff4fd8', order: 6 },
+  Primeval:  { color: '#7cfff2', order: 7 },
 };
+export const RARITY_LIST = Object.keys(RARITIES);
 
+// 16 species. Rarity follows how many good fossil specimens are known in real life.
+// flyer: takes off when scared. boss: only shows up rarely, and never near camp.
 export const DINOS = [
   {
     id: 'Triceratops', name: 'Triceratops', file: 'Triceratops.glb', rarity: 'Common',
@@ -63,16 +68,40 @@ export const DINOS = [
     temper: 'defensive', damage: 14, attackRange: 4.5,
   },
   {
+    id: 'Psittacosaurus', name: 'Psittacosaurus', file: 'Psittacosaurus.glb', rarity: 'Common',
+    record: 'One of the best-known dinosaurs: hundreds of skeletons, including babies, have been found in Asia.',
+    hp: 55, fossils: 1, weight: 34, length: 2, walk: 2.2, run: 8,
+    temper: 'skittish', damage: 0, attackRange: 0,
+  },
+  {
+    id: 'Pteranodon', name: 'Pteranodon', file: 'Pteranodon.glb', rarity: 'Common',
+    record: 'Over a thousand specimens are known, mostly from the chalk of Kansas. (A flying reptile, not a dinosaur.)',
+    hp: 65, fossils: 1, weight: 26, length: 2.5, walk: 2, run: 10,
+    temper: 'skittish', damage: 0, attackRange: 0, flyer: true,
+  },
+  {
     id: 'Stegosaurus', name: 'Stegosaurus', file: 'Stegosaurus.glb', rarity: 'Uncommon',
     record: 'Common-ish: around 80 partial skeletons are known.',
     hp: 150, fossils: 2, weight: 26, length: 7.5, walk: 2.2, run: 6.5,
     temper: 'defensive', damage: 20, attackRange: 5,
   },
   {
+    id: 'Apatosaurus', name: 'Apatosaurus', file: 'Apatosaurus.glb', rarity: 'Uncommon',
+    record: 'Uncommon: several good skeletons are known from the Morrison Formation.',
+    hp: 220, fossils: 2, weight: 18, length: 22, walk: 2.0, run: 4.5,
+    temper: 'defensive', damage: 32, attackRange: 9,
+  },
+  {
     id: 'Brachiosaurus', name: 'Brachiosaurus', file: 'Brachiosaurus.glb', rarity: 'Rare',
     record: 'Rare: only a few partial skeletons of Brachiosaurus altithorax are known.',
     hp: 300, fossils: 4, weight: 15, length: 17, walk: 2.0, run: 5,
     temper: 'defensive', damage: 30, attackRange: 7,
+  },
+  {
+    id: 'Sarcosuchus', name: 'Sarcosuchus', file: 'Sarcosuchus.glb', rarity: 'Rare',
+    record: 'Rare: known from a handful of partial skulls and bones found in the Sahara. (A giant crocodile relative.)',
+    hp: 280, fossils: 4, weight: 12, length: 9.5, walk: 1.8, run: 7,
+    temper: 'aggressive', damage: 26, attackRange: 4, aggroRange: 30,
   },
   {
     id: 'Trex', name: 'Tyrannosaurus rex', file: 'Trex.glb', rarity: 'Epic',
@@ -83,8 +112,14 @@ export const DINOS = [
   {
     id: 'Parasaurolophus', name: 'Parasaurolophus', file: 'Parasaurolophus.glb', rarity: 'Mythic',
     record: 'Mythic: known from only a few skulls and partial skeletons.',
-    hp: 620, fossils: 10, weight: 6, length: 7, walk: 2.6, run: 11,
+    hp: 620, fossils: 10, weight: 6, length: 9.5, walk: 2.6, run: 11,
     temper: 'skittish', damage: 0, attackRange: 0,
+  },
+  {
+    id: 'Troodon', name: 'Troodon', file: 'Troodon.glb', rarity: 'Mythic',
+    record: 'Mythic: mostly known from teeth and a few broken bones. Probably one of the smartest dinosaurs.',
+    hp: 520, fossils: 10, weight: 6, length: 2.4, walk: 3.4, run: 12,
+    temper: 'aggressive', damage: 12, attackRange: 2.2, aggroRange: 50,
   },
   {
     id: 'Velociraptor', name: 'Velociraptor', file: 'Velociraptor.glb', rarity: 'Legendary',
@@ -92,12 +127,42 @@ export const DINOS = [
     hp: 800, fossils: 15, weight: 4, length: 3.4, walk: 3.5, run: 12.5,
     temper: 'aggressive', damage: 16, attackRange: 2.6, aggroRange: 55,
   },
+  {
+    id: 'Ankylosaurus', name: 'Ankylosaurus', file: 'Ankylosaurus.glb', rarity: 'Legendary',
+    record: 'Legendary: no complete skeleton has ever been found, only a few skulls and armour plates.',
+    hp: 1100, fossils: 15, weight: 4, length: 7, walk: 1.8, run: 5,
+    temper: 'defensive', damage: 34, attackRange: 4.5,
+  },
+  {
+    id: 'Dilophosaurus', name: 'Dilophosaurus', file: 'Dilophosaurus.glb', rarity: 'Exotic',
+    record: 'Exotic: only a few skeletons are known, all from one area of Arizona.',
+    hp: 1200, fossils: 22, weight: 2.5, length: 7, walk: 3.0, run: 10,
+    temper: 'aggressive', damage: 24, attackRange: 3.5, aggroRange: 50,
+  },
+  {
+    id: 'Spinosaurus', name: 'Spinosaurus', file: 'Spinosaurus.glb', rarity: 'Exotic',
+    record: 'Exotic: the first skeleton was destroyed in a bombing raid in 1944; only scattered bones remain.',
+    hp: 1600, fossils: 25, weight: 2, length: 15, walk: 2.8, run: 8.5,
+    temper: 'aggressive', damage: 40, attackRange: 7, aggroRange: 55,
+  },
+  {
+    id: 'Compsognathus', name: 'Compsognathus', file: 'Compsognathus.glb', rarity: 'Primeval',
+    record: 'Primeval: only two skeletons have ever been found. Tiny, fast and almost impossible to catch.',
+    hp: 900, fossils: 35, weight: 1.2, length: 1.2, walk: 3.0, run: 14,
+    temper: 'skittish', damage: 0, attackRange: 0,
+  },
+  {
+    id: 'Rampage', name: 'Alpha Rex "Rampage"', file: 'Rampage.glb', rarity: 'Primeval',
+    record: 'Primeval: a giant tyrannosaur that came through the Rift Scar. No fossil like it exists anywhere.',
+    hp: 3200, fossils: 50, weight: 0.6, length: 13, walk: 3.0, run: 9.5,
+    temper: 'aggressive', damage: 45, attackRange: 6.5, aggroRange: 70, boss: true,
+  },
 ];
 
-export const GOLD_PER_FOSSIL = 5;
+export const GOLD_PER_FOSSIL = 5; // coins per fossil
 
 // ---------------------------------------------------------------------------
-// Guns: 40 Quaternius models plus 10 special editions = 50 guns.
+// Guns: 40 Quaternius models plus 20 special editions = 60 guns.
 // Each gun has a tier (1..50); price and damage scale with tier.
 // ---------------------------------------------------------------------------
 export const CATEGORIES = {
@@ -164,6 +229,17 @@ const GUN_LIST = [
   ['Golden Shotgun',      'Shotgun_ShortStock',  'Shotgun',  'gold'],
   ['Golden Sniper',       'SniperRifle_6',       'Sniper',   'gold'],
   ['Meteor (Extinction Event)', 'Bullpup_3',     'Bullpup',  'meteor'],
+  // Gacha-only special editions
+  ['Frost Pistol',        'Pistol_6',            'Pistol',   'frost'],
+  ['Frost SMG',           'SubmachineGun_4',     'SMG',      'frost'],
+  ['Frost Carbine',       'AssaultRifle2_3',     'Carbine',  'frost'],
+  ['Neon Revolver',       'Revolver_4',          'Revolver', 'neon'],
+  ['Neon Rifle',          'AssaultRifle_4',      'Rifle',    'neon'],
+  ['Neon Shotgun',        'Shotgun_3',           'Shotgun',  'neon'],
+  ['Void SMG',            'SubmachineGun_5',     'SMG',      'void'],
+  ['Void Sniper',         'SniperRifle_6',       'Sniper',   'void'],
+  ['Rift Cannon',         'Shotgun_4',           'Shotgun',  'rift'],
+  ['Amber Star Rifle',    'AssaultRifle_5',      'Rifle',    'star'],
 ];
 
 export const FINISHES = {
@@ -171,7 +247,18 @@ export const FINISHES = {
   obsidian: { color: 0x1a1024, emissive: 0x2a0a40, metal: 0.6, rough: 0.2,  bonus: 1.35 },
   gold:     { color: 0xffc83a, emissive: 0x3a2800, metal: 1.0, rough: 0.25, bonus: 1.5 },
   meteor:   { color: 0xff3d00, emissive: 0xaa1800, metal: 0.8, rough: 0.3,  bonus: 2.2 },
+  frost:    { color: 0xbfeaff, emissive: 0x16506e, metal: 0.4, rough: 0.2,  bonus: 1.3 },
+  neon:     { color: 0x39ff9a, emissive: 0x0f8a4a, metal: 0.2, rough: 0.3,  bonus: 1.45 },
+  void:     { color: 0x2b0b4f, emissive: 0x6a1bd6, metal: 0.7, rough: 0.15, bonus: 1.8 },
+  rift:     { color: 0xb46bff, emissive: 0xff7a1a, metal: 0.6, rough: 0.2,  bonus: 2.4 },
+  star:     { color: 0xffb547, emissive: 0xff8a00, metal: 0.5, rough: 0.2,  bonus: 2.6 },
 };
+// Gun rarity: plain guns by tier, special editions by finish.
+const FINISH_RARITY = { amber: 'Mythic', frost: 'Mythic', obsidian: 'Legendary', neon: 'Legendary', gold: 'Exotic', void: 'Exotic', meteor: 'Primeval', rift: 'Primeval', star: 'Primeval' };
+function gunRarity(tier, finish) {
+  if (finish) return FINISH_RARITY[finish];
+  return tier <= 8 ? 'Common' : tier <= 16 ? 'Uncommon' : tier <= 24 ? 'Rare' : tier <= 31 ? 'Epic' : tier <= 36 ? 'Mythic' : 'Legendary';
+}
 
 function nicePrice(p) {
   if (p < 100) return Math.round(p / 5) * 5;
@@ -196,7 +283,7 @@ export const GUNS = GUN_LIST.map(([name, model, cat, finish], i) => {
     reload: +(c.reload * (1 - Math.min(0.3, tier * 0.005))).toFixed(2),
     spread: c.spread * (1 - Math.min(0.4, tier * 0.008)),
     pellets: c.pellets, auto: c.auto, range: c.range, zoom: !!c.zoom, len: c.len,
-    price,
+    price, rarity: gunRarity(tier, finish),
   };
 });
 
@@ -240,6 +327,9 @@ export const REGIONS = {
 export const HABITATS = {
   Triceratops: ['outpost', 'stones'], Stegosaurus: ['stones', 'outpost'], Brachiosaurus: ['lake', 'ribcage'],
   Trex: ['volcano', 'crater'], Parasaurolophus: ['elder', 'lake'], Velociraptor: ['rift', 'crater'],
+  Psittacosaurus: ['elder', 'outpost'], Pteranodon: ['lake', 'stones'], Apatosaurus: ['lake', 'ribcage'],
+  Sarcosuchus: ['lake'], Troodon: ['elder', 'rift'], Ankylosaurus: ['stones', 'volcano'],
+  Dilophosaurus: ['elder', 'crater'], Spinosaurus: ['lake', 'volcano'], Compsognathus: ['crater', 'rift'], Rampage: ['rift', 'volcano'],
 };
 
 export const PAGES = [

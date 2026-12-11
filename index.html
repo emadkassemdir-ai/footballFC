@@ -25,22 +25,8 @@
   <p id="loadText">Loading models…</p>
 </div>
 
-<!-- Title / species select -->
-<div id="title" class="screen hidden">
-  <h1>🦖 Dino Fossil Hunter</h1>
-  <p class="lore">Ember Valley, three years after the Amber Star fell.</p>
-  <p class="sub">Play as a dino. Hunt dinos. Collect fossils. Sell them to the Fossil Collector at <b>5 gold each</b>. Buy all <b>50 guns</b>.</p>
-  <h3>Choose your dino</h3>
-  <div id="speciesList"></div>
-  <button id="playBtn" class="big">PLAY</button>
-  <div class="controls">
-    <span><b>WASD</b> move</span><span><b>Shift</b> sprint</span><span><b>Space</b> jump</span>
-    <span><b>Mouse</b> aim</span><span><b>Left click</b> shoot</span><span><b>Right click</b> aim / scope</span>
-    <span><b>R</b> reload</span><span><b>1-4</b> switch gun</span><span><b>E</b> talk / shop</span><span><b>J</b> journal</span><span><b>M</b> mute</span>
-  </div>
-  <p class="touchHelp">On a phone: left thumb moves, drag the right side to look, 🔫 shoots, ✋ talks / shops.</p>
-  <p class="tiny">Models: Quaternius (CC0); Triceratops by wojciechmiedziocha, Stegosaurus by hsejira, Brachiosaurus by IagoMendez, Velociraptor by Tomas Ibar (CC BY 4.0, Sketchfab), via GitHub. See CREDITS.md.</p>
-</div>
+<!-- Main menu (filled in by js/menu.js) -->
+<div id="title" class="screen hidden"></div>
 
 <!-- HUD -->
 <div id="hud" class="hidden">
@@ -51,6 +37,9 @@
   </div>
   <canvas id="minimap" width="180" height="180"></canvas>
   <div id="clock"></div>
+  <div id="modeHud"></div>
+  <div id="board" class="hidden"></div>
+  <div id="ability"><span id="abilityIcon"></span><b>Q</b><i id="abilityCd"></i></div>
   <div id="banner"></div>
   <div id="crosshair"><i></i><i></i><i></i><i></i></div>
   <div id="hitmarker">✕</div>
@@ -80,11 +69,13 @@
     <button id="tAct" aria-label="Talk or shop">✋</button>
     <button id="tGun" aria-label="Switch gun">⇄</button>
     <button id="tJournal" aria-label="Journal">📖</button>
+    <button id="tAbility" aria-label="Ability">Q</button>
+    <button id="tPause" aria-label="Pause">⏸</button>
   </div>
 </div>
 
-<div id="paused" class="screen hidden"><h2>Paused</h2><p>Click to keep hunting</p></div>
-<div id="dead" class="screen hidden"><h2>🦖 You got eaten!</h2><p>You dropped your carried fossils. Respawning at camp…</p></div>
+<div id="paused" class="screen hidden"><h2>Paused</h2><p>Click to keep playing</p><button id="quitBtn" class="big alt">Quit to menu</button></div>
+<div id="dead" class="screen hidden"><h2>🦖 You got eaten!</h2><p>Respawning…</p></div>
 
 <!-- Panels -->
 <div id="panel" class="hidden">

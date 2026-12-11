@@ -48,11 +48,15 @@ const ORIGINAL = 'https://emadkassemdir-ai.github.io/footballFC/';
 const WATERMARK = '© emadkassemdir-ai · Dino Fossil Hunter · made with Claude';
 const HOSTS = ['emadkassemdir-ai.github.io', 'claudeusercontent.com', 'claude.ai', 'claude.site', 'localhost', '127.0.0.1'];
 const PAGE_PARTS = ['loading', 'title', 'hud', 'touch', 'paused', 'dead', 'panel', 'wm'];
-const PAGE_SEAL = '28219f1a8e6047b11dbd11e3109dfe9e';
+const PAGE_SEAL = 'a3c9dca266d6e4934609f52f212eccb8';
 const CODE = {
-  'css/style.css': '15bee2bdda325f9f8f1df142cddec76b',
-  'js/data.js': 'd60594189a1d08295198378ca507c3cf',
-  'js/main.js': '78aa52be74231dcd7baa2ed688a21d74',
+  'css/style.css': '7bd32975bf03d53bdf97bb82e01fb072',
+  'js/data.js': 'f90b6ad9c7dd98cf69521305d09a9ddc',
+  'js/main.js': '754558e87e411eadeb144a3b57f646db',
+  'js/menu.js': 'ef978525e946727ca577540d737f9f5f',
+  'js/meta.js': '032b02f7ff055913c83d0d99caa29540',
+  'js/net.js': '9b3797d779c8c3a08c7c61542f5c4627',
+  'js/skins.js': 'dd058337b426c84329496276b8f52894',
 };
 const FILES = {
   'assets/camp/Barrel.gltf': 'f79266eebd4470ba9403373baa993b9a',
@@ -65,16 +69,36 @@ const FILES = {
   'assets/camp/Container_Green.json': '9f4ff65bd7602acf7911566b57114d35',
   'assets/camp/WaterTower.gltf': '8979fead8fbc6d7cdbbf09074903ddad',
   'assets/camp/WaterTower.json': 'ab7c0634fe42e7523de55337b83c5a11',
+  'assets/dinos/Ankylosaurus.glb': 'd0337122ff2f0bbf67515b5574529011',
+  'assets/dinos/Ankylosaurus.json': '2fb8c51405565b85c9e8abf9c9b17e95',
+  'assets/dinos/Apatosaurus.glb': '1df81e2e84dc82e2a05e86c85af32613',
+  'assets/dinos/Apatosaurus.json': '4a093eece31ad8436fc6a0e273fae806',
   'assets/dinos/Brachiosaurus.glb': '0b31ac485504a4143fad9b13a12e9cbb',
   'assets/dinos/Brachiosaurus.json': 'b18d97fdbd67ddcc78da135d068abff5',
-  'assets/dinos/Parasaurolophus.glb': 'b1c0037a9d5d733a33ab35d678cd36a7',
-  'assets/dinos/Parasaurolophus.json': 'e851caf636e1cbcfbc70239c8198445c',
+  'assets/dinos/Compsognathus.glb': '36a4725bc94ae6006439d8dfa65d35e0',
+  'assets/dinos/Compsognathus.json': '4d61b448095d5d5f1ddf174df7b80e76',
+  'assets/dinos/Dilophosaurus.glb': '14b10adddc361d58d050e729227af1ba',
+  'assets/dinos/Dilophosaurus.json': '88237d644df8e528de39d91e05460a6b',
+  'assets/dinos/Parasaurolophus.glb': '90c808ca95318e5e390dd8cfc96aeef9',
+  'assets/dinos/Parasaurolophus.json': 'b0db8ce13eafe955936e6a14fdcfc702',
+  'assets/dinos/Psittacosaurus.glb': '93cfe3d44a0056a23609f40d77062db6',
+  'assets/dinos/Psittacosaurus.json': '2db2e309e4827910dee84a4dc494cad0',
+  'assets/dinos/Pteranodon.glb': '3e792ab886dbdf5a26fdfa33cf183077',
+  'assets/dinos/Pteranodon.json': '020e75246260b983561338b257a7f7c8',
+  'assets/dinos/Rampage.glb': '3e31cb38d0db0cd62ad26dfdc1fc0bed',
+  'assets/dinos/Rampage.json': 'a8f2045032588ce52763ee9f87459356',
+  'assets/dinos/Sarcosuchus.glb': 'f1cfa2126bd79a3cb8e79a674017afea',
+  'assets/dinos/Sarcosuchus.json': 'cec1e438b883109b40553d8111c75e0c',
+  'assets/dinos/Spinosaurus.glb': '4e48314ea0286a387d8fda5a6b6f0f67',
+  'assets/dinos/Spinosaurus.json': '08e7865244232dce084824e84a70cb41',
   'assets/dinos/Stegosaurus.glb': '08d31dd1738c5b61906f845e25b65197',
   'assets/dinos/Stegosaurus.json': 'b6fde3d3c06e6448f78cb1745b0fc574',
   'assets/dinos/Trex.glb': '21d81f62dd8502829f734d2db5bbcf8d',
   'assets/dinos/Trex.json': '2a42d911376de577ff08e71fe4b1ea4a',
   'assets/dinos/Triceratops.glb': 'aec9d10b8aeea38a8c0196bdaaed3434',
   'assets/dinos/Triceratops.json': 'f280d180152c0bce8fc9c722625f8fbd',
+  'assets/dinos/Troodon.glb': 'a1bdc02405192be0118921ca5431f76a',
+  'assets/dinos/Troodon.json': 'ae58e7e5f6dc1736e6079f1b4573d4fe',
   'assets/dinos/Velociraptor.glb': 'a7bb0c08e10bbf5f8bca47d4a2e48dee',
   'assets/dinos/Velociraptor.json': 'bc97908d774d23ef0bd5da1f8761cd56',
   'assets/guns/AssaultRifle2_1.glb': '210bd28ca2f2180fac0a6da7ce920a25',
@@ -255,6 +279,7 @@ const FILES = {
   'lib/addons/loaders/GLTFLoader.js': '03f6977cdc1c2361cb1c9cebb2bfc905',
   'lib/addons/utils/BufferGeometryUtils.js': 'd74e221d9ef3f6d91d4f9a2659356355',
   'lib/addons/utils/SkeletonUtils.js': 'bd9ccb45213d9a0517653402358547ae',
+  'lib/peerjs.min.js': 'b806f496a2276990598b15a3e73c60bd',
   'lib/three.module.js': '179b200e2903dca0f796e07b15d43ef5',
 };
 
