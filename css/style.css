@@ -531,3 +531,14 @@ kbd { font-size: 10px; font-weight: 700; border-bottom: 0; background: rgba(255,
 .modeCard b, .diffBtn b, .cDetail h3:first-child, .banner h3 { letter-spacing: .02em; text-transform: uppercase; }
 .resTitle { text-shadow: none; text-transform: uppercase; letter-spacing: .02em; font-weight: 400; }
 .modeCard .mi { color: var(--bone) !important; opacity: .85; }
+
+/* Exchange tab: the long way down */
+.deep { padding-top: 40px; }
+.deepMark { height: 480px; display: flex; align-items: center; justify-content: center; font-family: var(--ui); font-size: 13px; letter-spacing: .3em; text-transform: uppercase; color: #7cfff2; }
+.deepKey { display: flex; flex-direction: column; align-items: center; gap: 18px; padding: 60px 0 40px; }
+.deepGlyph { font-size: 64px; color: #7cfff2; filter: drop-shadow(0 0 18px rgba(124,255,242,.6)); animation: deepPulse 3s ease-in-out infinite; }
+#sKey:not([disabled]) { background: #7cfff2; color: #031a18; box-shadow: 0 0 28px rgba(124,255,242,.45); }
+@keyframes deepPulse { 50% { opacity: .55; transform: scale(.94); } }
+#riftFlash { position: fixed; inset: 0; z-index: 60; pointer-events: none; opacity: 0; background: radial-gradient(circle, #fff 0%, #7cfff2 35%, #3b0a2a 100%); }
+#riftFlash.on { animation: riftFlash 1.6s ease-out; }
+@keyframes riftFlash { 0% { opacity: 0; } 25% { opacity: 1; } 100% { opacity: 0; } }

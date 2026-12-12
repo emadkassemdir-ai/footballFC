@@ -326,7 +326,7 @@ export function createMenu(api) {
     if (shopTab === 'skin') items = SKINS.filter((s) => !save.skins.includes(s.id)).map((s) => ({ kind: 'skin', id: s.id, name: s.name, rarity: s.rarity, sub: save.chars[s.char] ? 'You own this dino' : 'Dino not owned yet' }));
     items.sort((a, b) => RARITIES[a.rarity].order - RARITIES[b.rarity].order);
     const list = shopTab === 'ex'
-      ? `<div class="exch"><div>${cur('rift', RIFT_EXCHANGE.rift)} &nbsp;for&nbsp; ${cur('amber', RIFT_EXCHANGE.amber)}</div><button class="btn big" id="sEx" ${save.rift >= RIFT_EXCHANGE.rift ? '' : 'disabled'}>Trade</button></div>`
+      ? `<div class="exch"><div>${cur('rift', RIFT_EXCHANGE.rift)} &nbsp;for&nbsp; ${cur('amber', RIFT_EXCHANGE.amber)}</div><button class="btn big" id="sEx" ${save.rift >= RIFT_EXCHANGE.rift ? '' : 'disabled'}>Trade</button></div>${deepScroll()}`
       : `<div class="shopGrid">${items.map((it) => { const p = riftPrice(it.kind, it.id); return `<div class="sItem" style="--rc:${rc(it.rarity)}"><b>${esc(it.name)}</b><small>${it.rarity}, ${esc(it.sub)}</small><button class="btn small" data-buy="${it.kind}|${it.id}" ${save.rift >= p ? '' : 'disabled'}>${cur('rift', p)}</button></div>`; }).join('') || '<p class="muted">You own everything in this tab.</p>'}</div>`;
     panel(`<h2>${icon('shop')}Rift Shop <small>${cur('rift', save.rift)}</small></h2><p class="muted">Buy exactly what you want. Duplicate gacha pulls turn into Rift Coins.</p><div class="tabs">${tabs}</div>${list}`);
     const body = $('panelBody');
@@ -340,7 +340,21 @@ export function createMenu(api) {
       api.toast(`${itemName(kind, id)}: ${r.note}`, '#b388ff');
       openShop();
     }));
+    if ($('sKey')) $('sKey').onclick = () => {
+      if (save.riftKey) return;
+      save.riftKey = 1; writeSave(); sfx.buy();
+      api.toast('Rift Key claimed. Somewhere in the valley, a scar starts to hum.', '#7cfff2');
+      const b = $('sKey'); b.disabled = true; b.textContent = 'Rift Key claimed';
+    };
     if ($('sEx')) $('sEx').onclick = () => { if (save.rift < RIFT_EXCHANGE.rift) return; save.rift -= RIFT_EXCHANGE.rift; save.amber += RIFT_EXCHANGE.amber; writeSave(); sfx.buy(); refresh(); openShop(); };
+  }
+
+  // Far below the exchange, past a long stretch of nothing, something waits.
+  function deepScroll() {
+    const marks = ['', '', '.', '', '. .', '', '', '. . .', '', 'still here?', '', '', '', 'the rift hums down here', '', '', '. . . .', '', '', 'deeper', '', '', '', '66,000,000', '', '', 'almost', ''];
+    const fillers = marks.map((m, i) => `<div class="deepMark" style="opacity:${(0.06 + i / marks.length * 0.3).toFixed(2)}">${m}</div>`).join('');
+    const claimed = !!save.riftKey;
+    return `<div class="deep">${fillers}<div class="deepKey"><div class="deepGlyph">${icon('rift')}</div><button class="btn big" id="sKey" ${claimed ? 'disabled' : ''}>${claimed ? 'Rift Key claimed' : 'Claim Rift Key'}</button></div></div>`;
   }
 
   // ---------------------------------------------------------------- settings
