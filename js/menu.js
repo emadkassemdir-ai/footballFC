@@ -355,7 +355,7 @@ export function createMenu(api) {
       <h3>Progress</h3>
       <div class="statRow"><span>${icon('dinos')}${Object.keys(save.chars).length} / ${CHARACTERS.length}</span><span>${icon('armory')}${save.owned.length} / ${GUNS.length}</span><span>${icon('palette')}${save.skins.length} / ${SKINS.length}</span><span>${icon('kills')}${save.kills} kills</span><span>${icon('trophy')}${save.stats.matches} matches</span></div>
       <p class="tiny">Saved in this browser.</p>
-      <h3>Credits</h3><p class="tiny">Dinos by Remix 3D, Quaternius, Polyfork and Sketchfab artists wojciechmiedziocha, hsejira, IagoMendez and Tomas Ibar. Guns, nature and camp by Quaternius and Kenney. Icons from game-icons.net (Lorc, Delapouite and others). Fonts: Luckiest Guy by Astigmatic, Barlow by Jeremy Tribby. Multiplayer: PeerJS. Full list in CREDITS.md.</p>`);
+      <h3>Credits</h3><p class="tiny">Dinos by Remix 3D, Quaternius, Polyfork and Sketchfab artists wojciechmiedziocha, hsejira, IagoMendez and Tomas Ibar. Guns, nature and camp by Quaternius and Kenney. Icons from game-icons.net (Lorc, Delapouite and others). Fonts: Anton by Vernon Adams, Inter by Rasmus Andersson. Multiplayer: PeerJS. Full list in CREDITS.md.</p>`);
     $('sName').onchange = () => { s.name = $('sName').value.trim().slice(0, 16); writeSave(); };
     $('sSens').oninput = () => { s.sens = +$('sSens').value; $('sSensV').textContent = s.sens.toFixed(1); writeSave(); };
     $('panelBody').querySelectorAll('[data-q]').forEach((b) => (b.onclick = () => { api.setQuality(b.dataset.q); openSettings(); }));

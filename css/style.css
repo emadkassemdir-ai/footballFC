@@ -37,19 +37,17 @@
  *  the game belongs to emadkassemdir-ai. Thank you.
  * ======================================================================
  */
-/* ---------- Fonts (from github.com/google/fonts: Luckiest Guy, Apache 2.0; Barlow Condensed, OFL) ---------- */
-@font-face { font-family: 'Luckiest Guy'; src: url('../assets/fonts/LuckiestGuy-Regular.ttf') format('truetype'); font-display: swap; }
-@font-face { font-family: 'Barlow Condensed'; font-weight: 500; src: url('../assets/fonts/BarlowCondensed-Medium.ttf') format('truetype'); font-display: swap; }
-@font-face { font-family: 'Barlow Condensed'; font-weight: 700; src: url('../assets/fonts/BarlowCondensed-Bold.ttf') format('truetype'); font-display: swap; }
-@font-face { font-family: 'Barlow Condensed'; font-weight: 800; src: url('../assets/fonts/BarlowCondensed-ExtraBold.ttf') format('truetype'); font-display: swap; }
+/* ---------- Fonts (from github.com/google/fonts, SIL Open Font License: Anton, Inter; Latin subsets) ---------- */
+@font-face { font-family: 'Anton'; src: url('../assets/fonts/Anton-Latin.woff2') format('woff2'); font-display: swap; }
+@font-face { font-family: 'Inter'; font-weight: 100 900; src: url('../assets/fonts/Inter-Latin.woff2') format('woff2'); font-display: swap; }
 
 :root {
-  --bone: #f2e6cc; --bone-dim: #b9a888; --ink: #1c140c;
-  --basalt: #15100b; --basalt-2: #1f1811; --basalt-3: #2b2118; --edge: #45372a; --edge-hi: #75593a;
-  --ember: #ff8a1e; --ember-hi: #ffb547; --ember-dk: #8f4306;
-  --sky: #63c7e6; --good: #93d36c; --bad: #ff5a46; --gold: #ffd24a; --amber: #ffa33a; --rift: #b98dff;
-  --display: 'Luckiest Guy', 'Arial Black', Impact, sans-serif;
-  --ui: 'Barlow Condensed', 'Arial Narrow', system-ui, sans-serif;
+  --bone: #f3f3f1; --bone-dim: #9ea1a8; --ink: #0c0c0e;
+  --basalt: #0c0c0e; --basalt-2: #141518; --basalt-3: #1d1e22; --edge: #2b2d33; --edge-hi: #4b4e57;
+  --ember: #f2a31b; --ember-hi: #ffc04d; --ember-dk: #8a5a06;
+  --sky: #5fb8e8; --good: #7cc96a; --bad: #ef4f43; --gold: #f5cf4a; --amber: #f29b38; --rift: #a98bf5;
+  --display: 'Anton', Impact, 'Arial Narrow', sans-serif;
+  --ui: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; overflow: hidden; background: var(--basalt); color: var(--bone);
@@ -439,3 +437,97 @@ kbd { font-family: var(--ui); font-size: 12px; font-weight: 800; background: rgb
 .winPop .winTitle { font-size: 22px; font-weight: 800; margin: 0 0 6px; text-transform: uppercase; letter-spacing: .1em; }
 .winPop .btnRow { justify-content: center; margin-top: 18px; }
 @keyframes winBounce { 0% { transform: scale(0.2) rotate(-20deg); opacity: 0; } 60% { transform: scale(1.2) rotate(5deg); opacity: 1; } 100% { transform: scale(1) rotate(0); } }
+
+/* ---------- Flat finish: plain dark glass, white type, one accent, no bevels ---------- */
+html, body { font-size: 15px; font-weight: 500; letter-spacing: 0; }
+.screen { background: rgba(8,8,10,.88); }
+.screen h1 { color: var(--bone); text-shadow: none; letter-spacing: .02em; font-weight: 400; }
+.screen h2 { text-shadow: none; letter-spacing: .02em; font-weight: 400; }
+.screen p { font-size: 16px; }
+#loadFill { background: var(--bone); }
+#loadText { font-size: 12px; letter-spacing: .18em; }
+button.big { font-family: var(--ui); font-weight: 800; font-size: 17px; letter-spacing: .08em; text-transform: uppercase; padding: 14px 42px; border-radius: 0;
+  background: var(--bone); color: var(--ink); box-shadow: none; }
+button.big:hover { background: #fff; filter: none; }
+button.big:active { transform: none; box-shadow: none; opacity: .85; }
+button.big.alt, #paused #quitBtn { background: rgba(255,255,255,.08); color: var(--bone); box-shadow: inset 0 0 0 1px rgba(255,255,255,.18); }
+button.big.alt:hover, #paused #quitBtn:hover { background: rgba(255,255,255,.16); }
+#paused #quitBtn { font-size: 15px; padding: 12px 28px; }
+
+.stat { background: rgba(0,0,0,.5); font-size: 20px; font-weight: 700; border-left-width: 2px; font-variant-numeric: tabular-nums; }
+.stat small { font-size: 11px; letter-spacing: .12em; }
+#hpFill { background: #d8473b; }
+#hpText { font-size: 11px; font-weight: 700; }
+.hpwrap { border: 0; background: rgba(0,0,0,.55); height: 14px; } #hpText { line-height: 14px; }
+#minimap { border: 2px solid rgba(0,0,0,.6); box-shadow: none; }
+#prompt { background: rgba(0,0,0,.72); border-bottom: 0; font-size: 15px; font-weight: 600; padding: 8px 14px; }
+#prompt b { border-radius: 2px; font-size: 13px; padding: 1px 7px; }
+#killfeed div { background: rgba(0,0,0,.5); font-size: 13px; font-weight: 600; }
+#gunBox { background: none; padding: 0 4px; min-width: 0; }
+#gunName { font-size: 13px; font-weight: 700; letter-spacing: .12em; color: var(--bone-dim) !important; text-shadow: 0 1px 2px #000; }
+#ammo { font-family: var(--ui); font-weight: 800; font-size: 34px; letter-spacing: -.01em; text-shadow: 0 1px 3px rgba(0,0,0,.7); font-variant-numeric: tabular-nums; }
+#ammo.reloading { font-size: 15px; letter-spacing: .14em; }
+#slots div { font-size: 10px; letter-spacing: .06em; background: rgba(0,0,0,.45); }
+#slots div.on { background: var(--bone); color: var(--ink); }
+.label { font-weight: 700; font-size: 13px; }
+.dmg { font-family: var(--ui); font-weight: 800; font-size: 17px; text-shadow: 0 1px 2px #000; }
+.dmg.crit { font-size: 22px; }
+#toast { font-size: 20px; font-weight: 700; text-shadow: 0 1px 4px #000; }
+#banner b { font-weight: 400; font-size: 44px; letter-spacing: .02em; text-shadow: 0 2px 10px rgba(0,0,0,.7); color: var(--bone) !important; }
+#banner small { font-size: 15px; font-weight: 600; letter-spacing: .04em; }
+#clock { background: rgba(0,0,0,.5); font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+#panel { background: rgba(0,0,0,.55); }
+.panelInner { background: rgba(12,12,14,.94); border: 0; border-top: 2px solid var(--bone); box-shadow: 0 30px 80px rgba(0,0,0,.6); backdrop-filter: blur(6px); padding: 26px 28px; }
+#panelClose { border: 0; background: rgba(255,255,255,.07); color: var(--bone); }
+#panelClose:hover { background: rgba(255,255,255,.16); }
+.panelInner h2 { font-weight: 400; font-size: 36px; letter-spacing: .02em; text-transform: uppercase; text-shadow: none; gap: 14px; }
+.panelInner h2 .ico { display: none; }
+.panelInner h2 small { font-size: 13px; font-weight: 600; letter-spacing: .12em; }
+.panelInner h3 { font-size: 11px; font-weight: 700; letter-spacing: .18em; margin: 20px 0 8px; }
+.btn { border-radius: 0; box-shadow: none; font-size: 13px; font-weight: 700; letter-spacing: .1em; padding: 10px 18px; background: var(--bone); color: var(--ink); }
+.btn:hover { background: #fff; filter: none; }
+.btn:active { transform: none; box-shadow: none; opacity: .85; }
+.btn:disabled { background: rgba(255,255,255,.06); color: #6b6e75; }
+.btn.alt, .btn.ghost { background: rgba(255,255,255,.07); box-shadow: inset 0 0 0 1px rgba(255,255,255,.16); color: var(--bone); }
+.btn.alt:hover, .btn.ghost:hover { background: rgba(255,255,255,.14); }
+.btn.small { font-size: 12px; padding: 6px 11px; }
+.btn.gold { background: var(--gold); box-shadow: none; }
+.filters button, .slotPick button { border: 0; background: rgba(255,255,255,.06); font-size: 13px; font-weight: 600; }
+.filters button.on { background: var(--bone); color: var(--ink); }
+.slotPick button.on { box-shadow: inset 0 -2px 0 var(--bone); }
+th { font-size: 11px; letter-spacing: .14em; }
+td { font-size: 14px; }
+
+#title { background: linear-gradient(90deg, rgba(0,0,0,.82) 0, rgba(0,0,0,.55) 320px, rgba(0,0,0,0) 640px), linear-gradient(0deg, rgba(0,0,0,.6), transparent 140px); }
+.mLogo { color: var(--bone); text-shadow: 0 2px 18px rgba(0,0,0,.5); letter-spacing: .01em; font-size: clamp(44px, 6vw, 78px); line-height: .95; text-transform: uppercase; }
+.mLogo small { font-size: 12px; font-weight: 600; letter-spacing: .5em; margin-top: 6px; }
+#wallet span { background: rgba(0,0,0,.55); border-bottom: 0; font-size: 16px; font-weight: 700; padding: 6px 12px; font-variant-numeric: tabular-nums; }
+.mNav { gap: 0; margin-top: 30px; }
+.mNav button { font-size: 15px; font-weight: 600; letter-spacing: .1em; padding: 11px 14px; border-left: 0; text-shadow: none; transition: background .1s, color .1s; }
+.mNav button .ico { font-size: 17px; }
+.mNav button:hover { background: var(--bone); color: var(--ink); padding-left: 14px; }
+.mNav button:hover .ico { color: var(--ink); }
+.mNav .mPlayBtn { font-family: var(--display); font-size: 40px; letter-spacing: .04em; padding: 12px 18px 10px; border-radius: 0; background: var(--ember); box-shadow: none; text-transform: uppercase; }
+.mNav .mPlayBtn:hover { background: var(--ember-hi); color: var(--ink); padding-left: 18px; filter: none; }
+.mNav .mPlayBtn:active { transform: none; box-shadow: none; }
+.mNav .mPlayBtn .ico { font-size: 28px; }
+.mNav .mPlayBtn small { font-family: var(--ui); font-size: 12px; font-weight: 700; letter-spacing: .1em; }
+.cc { background: rgba(0,0,0,.6); border-top-width: 2px; backdrop-filter: blur(4px); }
+.cc .ccName { font-weight: 400; font-size: 30px; text-transform: uppercase; text-shadow: none; letter-spacing: .02em; }
+.cc .muted { font-size: 11px; letter-spacing: .14em; font-weight: 600; }
+.ccStats { font-size: 14px; font-weight: 600; }
+.mHelp { font-size: 11px; font-weight: 600; letter-spacing: .1em; }
+kbd { font-size: 10px; font-weight: 700; border-bottom: 0; background: rgba(255,255,255,.12); padding: 2px 6px; }
+.mFree { font-size: 12px; }
+.tabs { border-bottom: 1px solid rgba(255,255,255,.1); }
+.tab { font-size: 12px; font-weight: 700; letter-spacing: .12em; padding: 10px 14px; }
+.tab .ico { display: none; }
+.tab.on { border-bottom-color: var(--bone); }
+.chip, .skin { border: 0; background: rgba(255,255,255,.06); font-size: 13px; font-weight: 600; }
+.chip.on, .skin.on { box-shadow: inset 0 -2px 0 var(--bone); }
+#tButtons button { border: 1px solid rgba(255,255,255,.25); background: rgba(0,0,0,.4); }
+#tButtons button.on { background: rgba(255,255,255,.35); }
+.modeCard b, .diffBtn b, .cDetail h3:first-child, .banner h3 { letter-spacing: .02em; text-transform: uppercase; }
+.resTitle { text-shadow: none; text-transform: uppercase; letter-spacing: .02em; font-weight: 400; }
+.modeCard .mi { color: var(--bone) !important; opacity: .85; }

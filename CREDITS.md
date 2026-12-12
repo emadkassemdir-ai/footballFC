@@ -24,13 +24,20 @@ The four realistic dinosaurs below are licensed under Creative Commons Attributi
 | Sand texture (`assets/terrain/sand.jpg`) | ambientCG Ground054, CC0 1.0 | [Calinou/godot-reprojection-demo](https://github.com/Calinou/godot-reprojection-demo) `ambientcg/` |
 | Campfire stones and logs (`assets/camp/Campfire_Stones.glb`, `Campfire_Logs.glb`) | Kenney, *Nature Kit*, CC0 1.0 | [series-ai/jam-ready-assets](https://github.com/series-ai/jam-ready-assets) `kenney-nature-kit` |
 | Menu and HUD icons (`js/icons.js`) | game-icons.net artists Delapouite, guard13007, John Colburn, Lorc, sbed and Skoll, CC BY 3.0 | [game-icons/icons](https://github.com/game-icons/icons) |
-| Title font Luckiest Guy (`assets/fonts/`) | Astigmatic, Apache License 2.0 | [google/fonts](https://github.com/google/fonts) `apache/luckiestguy` |
-| Interface font Barlow Condensed (`assets/fonts/`) | Jeremy Tribby, SIL Open Font License 1.1 | [google/fonts](https://github.com/google/fonts) `ofl/barlowcondensed` |
+| Title font Anton (`assets/fonts/Anton-Latin.woff2`) | Vernon Adams, SIL Open Font License 1.1 | [google/fonts](https://github.com/google/fonts) `ofl/anton` |
+| Interface font Inter (`assets/fonts/Inter-Latin.woff2`) | Rasmus Andersson, SIL Open Font License 1.1 | [google/fonts](https://github.com/google/fonts) `ofl/inter` |
+| Tree generator ez-tree (`lib/ez-tree/`): oaks, ashes, pines and bushes are grown from its presets when the game loads | Daniel Greenheck, MIT | [dgreenheck/ez-tree](https://github.com/dgreenheck/ez-tree) |
+| Bark and leaf textures (`assets/trees/`) | from the ez-tree repository: oak bark from Poly Haven (bark_brown_02, CC0), pine and birch bark from TextureCan (CC0), leaf cards from ez-tree (MIT) | [dgreenheck/ez-tree](https://github.com/dgreenheck/ez-tree) |
+| Meadow grass, rocks and flowers (`assets/nature2/`) | ez-tree demo assets, MIT | [dgreenheck/ez-tree](https://github.com/dgreenheck/ez-tree) |
+| Water normal map (`assets/terrain/waternormals.jpg`) | three.js examples, MIT | [mrdoob/three.js](https://github.com/mrdoob/three.js) `examples/textures/waternormals.jpg` |
+| Bloom, colour output and post-processing passes (`lib/addons/postprocessing/`, `lib/addons/shaders/`) | three.js authors, MIT | [mrdoob/three.js](https://github.com/mrdoob/three.js) `examples/jsm/postprocessing` |
 | PeerJS 1.5.5 (`lib/peerjs.min.js`, multiplayer connections) | PeerJS authors, MIT | [peers/peerjs](https://github.com/peers/peerjs) |
 | three.js r160 + GLTFLoader, SkeletonUtils, meshopt decoder (`lib/`) | three.js authors, MIT | [mrdoob/three.js](https://github.com/mrdoob/three.js) |
 
 Changes made to the assets: the four CC BY dinosaurs were reduced to 12,000–24,000 triangles with 1024×1024 JPEG textures, the Velociraptor's glass eye cover was made a normal material, and all four were given walk, run, idle, attack and death animations (none came with any; the Triceratops and Velociraptor also got a skeleton). The realistic T-rex was reduced from 800,000 to 30,000 triangles with 1024×1024 textures, and was given a skeleton and walk, run, idle, attack and death animations (it came without any); the nature textures were downscaled to 512×512, low-detail distance versions of four trees (`assets/nature/*_far.gltf`) were made from the same Quaternius models by simplifying them, the ground textures were resized to 512–1024 px to keep the download small, and
 normal maps were dropped. Special-edition gun colours are material tints applied in code. Sound files were converted to mono MP3 so every browser can play them; the game changes their pitch (for example, deeper roars for bigger dinos) at runtime.
+
+The ez-tree bark textures were resized to 512×512, and its demo grass, rock and flower models had their Draco compression removed so the game's loader can read them; the water normal map was resized to 512×512. Fonts were cut down to Latin characters as WOFF2 files.
 
 The Remix 3D dinosaurs were resized, re-centred and had their animation clips renamed (Idle, Walk, Run, Jump, Death, Fly, Roar); the game slows down or speeds up a clip when a model lacks one. Dino **skins** (Golden, Lava, Crystal, Neon and so on) are colour effects drawn by shader code in `js/skins.js`, not new textures, and the 12 "legend" characters reuse the species models above with those effects.
 

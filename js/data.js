@@ -317,10 +317,10 @@ export const LANDMARKS = [
 // Broad regions of the valley (shown when you walk into them)
 export const REGIONS = {
   meadow: { name: 'Camp Meadow', sub: 'Safe-ish. Mostly.' },
-  plains: { name: 'The Amber Plains', sub: 'Open grassland · Triceratops and Stegosaurus herds' },
-  forest: { name: 'The Fern Forest', sub: 'Ancient trees · Parasaurolophus country' },
-  lake: { name: 'The Bone Lake Wetlands', sub: 'Shallow water · Brachiosaurus feed here' },
-  high: { name: 'The Ash Highlands', sub: 'Volcanic slopes · T. rex hunting grounds' },
+  plains: { name: 'The Amber Plains', sub: 'Open grass. Triceratops and Stegosaurus herds.' },
+  forest: { name: 'The Fern Forest', sub: 'Old trees. Parasaurolophus country.' },
+  lake: { name: 'The Bone Lake Wetlands', sub: 'Shallow water. Brachiosaurus feed here.' },
+  high: { name: 'The Ash Highlands', sub: 'Volcanic slopes. T. rex hunts here.' },
 };
 
 // Where each species prefers to live (landmark id): more of them spawn nearby.
