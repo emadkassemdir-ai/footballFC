@@ -22,6 +22,10 @@ The four realistic dinosaurs below are licensed under Creative Commons Attributi
 | Footsteps, coin bag (sell), reload clicks, equip, UI click | Kenney, *RPG Audio*, CC0 1.0 | [series-ai/jam-ready-assets](https://github.com/series-ai/jam-ready-assets) `kenney-rpg-audio` |
 | Ground textures: grass, moss, dirt, rock, volcanic ash (`assets/terrain/grass/moss/dirt/rock/ash.jpg`) | ambientCG (Grass001, Moss002, Ground037, Rock041, Rock035), CC0 1.0 | [enderocean/videogame](https://github.com/enderocean/videogame) `Assets/Textures/terrains` |
 | Sand texture (`assets/terrain/sand.jpg`) | ambientCG Ground054, CC0 1.0 | [Calinou/godot-reprojection-demo](https://github.com/Calinou/godot-reprojection-demo) `ambientcg/` |
+| Campfire stones and logs (`assets/camp/Campfire_Stones.glb`, `Campfire_Logs.glb`) | Kenney, *Nature Kit*, CC0 1.0 | [series-ai/jam-ready-assets](https://github.com/series-ai/jam-ready-assets) `kenney-nature-kit` |
+| Menu and HUD icons (`js/icons.js`) | game-icons.net artists Delapouite, guard13007, John Colburn, Lorc, sbed and Skoll, CC BY 3.0 | [game-icons/icons](https://github.com/game-icons/icons) |
+| Title font Luckiest Guy (`assets/fonts/`) | Astigmatic, Apache License 2.0 | [google/fonts](https://github.com/google/fonts) `apache/luckiestguy` |
+| Interface font Barlow Condensed (`assets/fonts/`) | Jeremy Tribby, SIL Open Font License 1.1 | [google/fonts](https://github.com/google/fonts) `ofl/barlowcondensed` |
 | PeerJS 1.5.5 (`lib/peerjs.min.js`, multiplayer connections) | PeerJS authors, MIT | [peers/peerjs](https://github.com/peers/peerjs) |
 | three.js r160 + GLTFLoader, SkeletonUtils, meshopt decoder (`lib/`) | three.js authors, MIT | [mrdoob/three.js](https://github.com/mrdoob/three.js) |
 
@@ -29,3 +33,5 @@ Changes made to the assets: the four CC BY dinosaurs were reduced to 12,000–24
 normal maps were dropped. Special-edition gun colours are material tints applied in code. Sound files were converted to mono MP3 so every browser can play them; the game changes their pitch (for example, deeper roars for bigger dinos) at runtime.
 
 The Remix 3D dinosaurs were resized, re-centred and had their animation clips renamed (Idle, Walk, Run, Jump, Death, Fly, Roar); the game slows down or speeds up a clip when a model lacks one. Dino **skins** (Golden, Lava, Crystal, Neon and so on) are colour effects drawn by shader code in `js/skins.js`, not new textures, and the 12 "legend" characters reuse the species models above with those effects.
+
+The game-icons.net icons are used as single-colour SVG paths that take the text colour; their shapes were not changed. The campfire flames are a shader drawn in code.

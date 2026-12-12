@@ -293,25 +293,25 @@ export const GUNS = GUN_LIST.map(([name, model, cat, finish], i) => {
 export const INTRO = {
   title: 'Welcome to Ember Valley',
   text: [
-    'Three years ago a meteor nobody saw coming, the <b>Amber Star</b>, fell into this valley. It did not just leave a crater. It cracked time.',
-    'Glowing <b>rifts</b> opened across the valley, and dinosaurs from 70 million years ago walked out of them. Forests from another age grew overnight. A volcano that had been asleep for ten thousand years woke up.',
-    'You came through a rift too: a dinosaur who woke up thinking like a person. <b>Sam Marrow</b>, the last researcher still in the valley, strapped a gun harness to you and made you a deal.',
-    'Rift energy turns every dinosaur that falls into fossil within seconds. Sam needs those fossils to charge the <b>Rift Engine</b>, the machine that could close the rifts for good. Bring them to camp: <b>5 gold each</b>.',
-    'The old expedition left journal pages all over the valley. Follow the amber beams of light to find them.',
+    'Three years ago the <b>Amber Star</b> hit this valley and cracked time open.',
+    'Now <b>rifts</b> glow in the hills and dinosaurs keep walking out of them. The ferns are 70 million years old. The volcano is awake.',
+    'You came through a rift too, a dino who somehow thinks like a person. <b>Sam Marrow</b>, the last researcher left, strapped a gun to you and offered a deal.',
+    'Dinos turn to fossil when they drop. Sam needs fossils to charge the <b>Rift Engine</b> and shut the rifts. Bring them to camp for <b>5 coins each</b>.',
+    'The old crew left journal pages out there. Look for the amber beams.',
   ],
 };
 
 // Landmarks (x, z in metres from camp). page = index into PAGES found there.
 export const LANDMARKS = [
-  { id: 'camp', name: "Marrow's Camp", sub: 'Safe zone · Sell fossils · Buy guns', x: 0, z: 0, r: 30, page: 0, icon: '⛺' },
-  { id: 'outpost', name: 'Old Research Outpost', sub: 'Abandoned the night the first rift opened', x: 170, z: 40, r: 40, page: 1, px: 8, pz: 6, icon: '📡' },
-  { id: 'stones', name: 'The Standing Stones', sub: 'Older than anyone can explain', x: 300, z: -170, r: 40, page: 2, px: 0, pz: 0, icon: '🗿' },
-  { id: 'elder', name: 'The Elder Tree', sub: 'Heart of the Fern Forest', x: 30, z: 330, r: 45, page: 3, px: 7, pz: -5, icon: '🌳' },
-  { id: 'lake', name: 'Bone Lake', sub: 'Where the giants come to drink', x: -20, z: -330, r: 130, page: 4, px: 0, pz: 0, icon: '💧' },
-  { id: 'ribcage', name: 'The Bone Field', sub: 'Giant bones, turned to stone in a week', x: 165, z: -285, r: 40, page: 5, px: 0, pz: 4, icon: '🦴' },
-  { id: 'crater', name: 'Amber Star Crater', sub: 'Where the meteor fell', x: 340, z: 290, r: 75, page: 6, px: 15, pz: 8, icon: '☄️' },
-  { id: 'volcano', name: 'Mount Cinder', sub: 'The mountain woke the same day', x: -390, z: 60, r: 180, page: 7, px: 31, pz: 0, icon: '🌋' },
-  { id: 'rift', name: 'The Rift Scar', sub: 'The largest rift in the valley', x: -290, z: 410, r: 55, page: 8, px: 10, pz: -8, icon: '🌀' },
+  { id: 'camp', name: "Marrow's Camp", sub: 'Safe zone. Sell fossils, change guns.', x: 0, z: 0, r: 30, page: 0, icon: 'tent' },
+  { id: 'outpost', name: 'Old Research Outpost', sub: 'Abandoned the night the first rift opened', x: 170, z: 40, r: 40, page: 1, px: 8, pz: 6, icon: 'radar' },
+  { id: 'stones', name: 'The Standing Stones', sub: 'Older than anyone can explain', x: 300, z: -170, r: 40, page: 2, px: 0, pz: 0, icon: 'moai' },
+  { id: 'elder', name: 'The Elder Tree', sub: 'Heart of the Fern Forest', x: 30, z: 330, r: 45, page: 3, px: 7, pz: -5, icon: 'oak' },
+  { id: 'lake', name: 'Bone Lake', sub: 'Where the giants come to drink', x: -20, z: -330, r: 130, page: 4, px: 0, pz: 0, icon: 'drop' },
+  { id: 'ribcage', name: 'The Bone Field', sub: 'Giant bones, turned to stone in a week', x: 165, z: -285, r: 40, page: 5, px: 0, pz: 4, icon: 'ribcage' },
+  { id: 'crater', name: 'Amber Star Crater', sub: 'Where the meteor fell', x: 340, z: 290, r: 75, page: 6, px: 15, pz: 8, icon: 'crater' },
+  { id: 'volcano', name: 'Mount Cinder', sub: 'The mountain woke the same day', x: -390, z: 60, r: 180, page: 7, px: 31, pz: 0, icon: 'roam' },
+  { id: 'rift', name: 'The Rift Scar', sub: 'The largest rift in the valley', x: -290, z: 410, r: 55, page: 8, px: 10, pz: -8, icon: 'rift' },
 ];
 
 // Broad regions of the valley (shown when you walk into them)

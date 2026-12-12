@@ -48,19 +48,24 @@ const ORIGINAL = 'https://emadkassemdir-ai.github.io/footballFC/';
 const WATERMARK = '© emadkassemdir-ai · Shootasaurus · made with Claude';
 const HOSTS = ['emadkassemdir-ai.github.io', 'claudeusercontent.com', 'claude.ai', 'claude.site', 'localhost', '127.0.0.1'];
 const PAGE_PARTS = ['loading', 'title', 'hud', 'touch', 'paused', 'dead', 'panel', 'wm'];
-const PAGE_SEAL = '3e6c4788439f507e549da67a0f41e62e';
+const PAGE_SEAL = '1382279d3eadad9b023385f581050f0c';
 const CODE = {
-  'css/style.css': 'fc48252ff6bf1762e254198a71fa16b6',
-  'js/data.js': 'fca55a9c869ca28eefaf2631f1e4dc1f',
-  'js/main.js': '367a3a0d775acde38c170cbec932242f',
-  'js/menu.js': '48d44c2503f5ff9be60913c6b7ec0d63',
-  'js/meta.js': 'b40c5b78f142a6ec32f075f5ad52bc6b',
+  'css/style.css': '4081e47571372f20d10671f8e36eab23',
+  'js/data.js': 'c7b3d0f5db350a2a44affd918e1d2004',
+  'js/icons.js': '4d34c53354731045b0d32bf15750acb0',
+  'js/main.js': '23e22a3aa6d89ae9dec8fce54229ba26',
+  'js/menu.js': 'fc8f0061e238ef4a596e337fd4a65e17',
+  'js/meta.js': 'd3e2b0cbbdd1ed8bc8ddd49c325384a2',
   'js/net.js': 'fcec4012d7549953858937dfe978786a',
   'js/skins.js': 'c0034f4e1650cff2ba884b2dec96c3a2',
 };
 const FILES = {
   'assets/camp/Barrel.gltf': 'f79266eebd4470ba9403373baa993b9a',
   'assets/camp/Barrel.json': 'f4ec4087c65356920b28cc60c119935f',
+  'assets/camp/Campfire_Logs.glb': '9a7007f0a1a8a360be56efeac1c2a59c',
+  'assets/camp/Campfire_Logs.json': '171fe72c87e769f8fbac14fae0b87bf4',
+  'assets/camp/Campfire_Stones.glb': '2060fcd38afc2555ed1eefb06b93b580',
+  'assets/camp/Campfire_Stones.json': '9f061ca866974def6c006b347e7b363b',
   'assets/camp/Characters_Sam.gltf': '15d96368f4c3c9a5d904775c40d3134e',
   'assets/camp/Characters_Sam.json': '41a63252d1e2b43b1d00a3915ce8e04d',
   'assets/camp/Chest.gltf': 'c0431d602378e164652a33ae40f432bd',
@@ -101,6 +106,12 @@ const FILES = {
   'assets/dinos/Troodon.json': 'ae58e7e5f6dc1736e6079f1b4573d4fe',
   'assets/dinos/Velociraptor.glb': 'a7bb0c08e10bbf5f8bca47d4a2e48dee',
   'assets/dinos/Velociraptor.json': 'bc97908d774d23ef0bd5da1f8761cd56',
+  'assets/fonts/BarlowCondensed-Bold.ttf': 'c771477761f1d49fd69f5f62565bcf4f',
+  'assets/fonts/BarlowCondensed-ExtraBold.ttf': '995c99a0acdbbcfc5d99838f8248314f',
+  'assets/fonts/BarlowCondensed-Medium.ttf': 'a00c730294293e54c8c40199d29ebef4',
+  'assets/fonts/BarlowCondensed-OFL.txt': 'ca1a388225dd6f9a78e087909f4eaed3',
+  'assets/fonts/LuckiestGuy-LICENSE.txt': 'f9f0d3181448156b9d6acfdf44331809',
+  'assets/fonts/LuckiestGuy-Regular.ttf': '132618e6823e23ec07364a5e334f4cf3',
   'assets/guns/AssaultRifle2_1.glb': '210bd28ca2f2180fac0a6da7ce920a25',
   'assets/guns/AssaultRifle2_1.json': '91033b725b15301afbae61eb655d5e75',
   'assets/guns/AssaultRifle2_2.glb': '7f48fc1fe2a2470e44462bf8f1eee343',

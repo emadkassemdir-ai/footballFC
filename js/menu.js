@@ -6,6 +6,7 @@
  */
 // The main menu: play, game modes, multiplayer, dinos, gacha, armory, Rift Shop and settings.
 import { RARITIES, RARITY_LIST, GUNS, DINOS, CATEGORIES } from './data.js';
+import { icon } from './icons.js';
 import {
   CURRENCIES, DIFFICULTIES, MODES, modeById, ABILITIES, CHARACTERS, charById, charStats, SKINS, SKIN_STYLES, skinById,
   BANNERS, rollOnce, grantItem, itemName, riftPrice, RIFT_EXCHANGE, DAILY, dayKey, xpToNext, levelCost, MAX_LEVEL, MAX_STARS,
@@ -15,6 +16,9 @@ import {
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[<>&"]/g, (c) => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' })[c]);
 const rc = (r) => RARITIES[r].color;
+// An amount of a currency with its icon: cur('coins', 300)
+const cur = (k, n) => `<span class="cur ${k}">${icon(k)}<b>${typeof n === 'number' ? Math.floor(n).toLocaleString() : n}</b></span>`;
+const KIND_ICON = { char: 'dinos', gun: 'armory', skin: 'palette' };
 const stars = (n) => '★'.repeat(n) + '<span class="dim">' + '★'.repeat(MAX_STARS - n) + '</span>';
 
 export function createMenu(api) {
@@ -27,40 +31,40 @@ export function createMenu(api) {
   const root = $('title');
   root.innerHTML = `
     <div class="mTop">
-      <div class="mLogo">🦖 Shootasaurus<small>Ember Valley</small></div>
+      <div class="mLogo">Shootasaurus<small>Ember Valley</small></div>
       <div id="wallet"></div>
     </div>
     <div class="mNav">
-      <button id="mPlay" class="mPlayBtn">▶ PLAY<small id="mPlaySub"></small></button>
-      <button data-go="modes">🎮 Game modes</button>
-      <button data-go="mp">👥 Multiplayer</button>
-      <button data-go="dinos">🦖 Dinos <small>& skins</small></button>
-      <button data-go="gacha">🥚 Gacha</button>
-      <button data-go="armory">🔫 Armory</button>
-      <button data-go="shop">🌀 Rift Shop</button>
-      <button data-go="journal">📖 Journal</button>
-      <button data-go="settings">⚙️ Settings</button>
+      <button id="mPlay" class="mPlayBtn">${icon('play')}Play<small id="mPlaySub"></small></button>
+      <button data-go="modes">${icon('modes')}Game Modes</button>
+      <button data-go="mp">${icon('mp')}Multiplayer</button>
+      <button data-go="dinos">${icon('dinos')}Dinos</button>
+      <button data-go="gacha">${icon('gacha')}Gacha</button>
+      <button data-go="armory">${icon('armory')}Armory</button>
+      <button data-go="shop">${icon('shop')}Rift Shop</button>
+      <button data-go="journal">${icon('journal')}Journal</button>
+      <button data-go="settings">${icon('settings')}Settings</button>
     </div>
     <div id="mChar"></div>
-    <div class="mHelp">WASD move · Shift sprint · Space jump · Mouse aim · Click shoot · Right click aim · Q ability · R reload · 1-4 guns · E talk · Esc pause</div>
-    <p class="mFree">Free to play: every coin is earned by playing. Nothing costs real money.</p>`;
+    <div class="mHelp">${[['WASD', 'Move'], ['Shift', 'Sprint'], ['Space', 'Jump'], ['Click', 'Shoot'], ['Right click', 'Aim'], ['Q', 'Ability'], ['R', 'Reload'], ['1-4', 'Guns'], ['E', 'Use'], ['Esc', 'Pause']].map(([k, t]) => `<span><kbd>${k}</kbd>${t}</span>`).join('')}</div>
+    <p class="mFree">Free to play. No real money, ever.</p>`;
   root.querySelector('#mPlay').onclick = () => { api.ac(); sfx.click(); play(); };
   root.querySelectorAll('[data-go]').forEach((b) => (b.onclick = () => { api.ac(); sfx.click(); go(b.dataset.go); }));
 
   function wallet() {
-    $('wallet').innerHTML = Object.entries(CURRENCIES).map(([k, c]) => `<span title="${c.name}: ${c.how}" style="color:${c.color}">${c.icon} ${Math.floor(save[k]).toLocaleString()}</span>`).join('');
+    $('wallet').innerHTML = Object.entries(CURRENCIES).map(([k, c]) => `<span title="${c.name}. ${c.how}" style="color:${c.color}">${icon(k)}<b>${Math.floor(save[k]).toLocaleString()}</b></span>`).join('');
   }
   function charCard() {
     const c = charById(save.char), p = save.chars[c.id], st = charStats(c, p), A = ABILITIES[c.ability];
     const sk = save.skinOn[c.id] && skinById(save.skinOn[c.id]);
     $('mChar').innerHTML = `<div class="cc" style="border-color:${rc(c.rarity)}">
-      <b style="color:${rc(c.rarity)}">${esc(c.name)}</b> <span class="stars">${stars(p.stars)}</span>
-      <div class="muted">${c.rarity}${c.legend ? ' legend' : ''} · Level ${p.level}${sk ? ' · ' + esc(sk.name) : ''}</div>
-      <div class="ccStats">❤️ ${st.hp} · 💥 ×${st.dmg.toFixed(2)} · 👟 ×${st.spd.toFixed(2)} · ${A.icon} ${A.name}</div>
+      <span class="ccName" style="color:${rc(c.rarity)}">${esc(c.name)}</span>
+      <div class="muted">${c.rarity}${c.legend ? ' Legend' : ''} &nbsp;Lv ${p.level} &nbsp;<span class="stars">${stars(p.stars)}</span>${sk ? `<br>${esc(SKIN_STYLES[sk.style].name)} skin` : ''}</div>
+      <div class="ccStats"><span>${icon('hp')}${st.hp}</span><span>${icon('dmg')}×${st.dmg.toFixed(2)}</span><span>${icon('spd')}×${st.spd.toFixed(2)}</span><span>${icon(c.ability)}${A.name}</span></div>
       <button class="btn alt small" id="mChange">Change dino</button></div>`;
     $('mChange').onclick = () => go('dinos');
     const m = modeById(save.mode), d = DIFFICULTIES[save.diff];
-    $('mPlaySub').innerHTML = `${m.icon} ${m.name} · <span style="color:${d.color}">${d.name}</span>`;
+    $('mPlaySub').innerHTML = `${icon(m.id)}${m.name} <span>/ ${d.name}</span>`;
   }
   function refresh() { wallet(); charCard(); }
 
@@ -88,15 +92,15 @@ export function createMenu(api) {
     const streak = save.daily.last === dayKey(y) ? (save.daily.streak % 7) + 1 : 1;
     const r = DAILY[streak - 1];
     screen = 'daily';
-    panel(`<h2>🎁 Daily reward</h2><p class="muted">Come back every day: the rewards grow for 7 days in a row.</p>
-      <div class="dailyRow">${DAILY.map((d, i) => `<div class="dDay ${i + 1 === streak ? 'on' : i + 1 < streak ? 'got' : ''}"><small>Day ${i + 1}</small><b>🪙 ${d.coins}</b><b>🟠 ${d.amber}</b></div>`).join('')}</div>
-      <p>Plus one <b>free Gun Crate pull</b> today.</p>
+    panel(`<h2>${icon('gift')}Daily Reward</h2><p class="muted">Log in every day. The rewards climb until day 7.</p>
+      <div class="dailyRow">${DAILY.map((d, i) => `<div class="dDay ${i + 1 === streak ? 'on' : i + 1 < streak ? 'got' : ''}"><small>Day ${i + 1}</small>${cur('coins', d.coins)}${cur('amber', d.amber)}</div>`).join('')}</div>
+      <p>Today also comes with a free Gun Crate pull.</p>
       <button class="btn big" id="dClaim">Claim day ${streak}</button>`);
     $('dClaim').onclick = () => {
       save.daily.last = today; save.daily.streak = streak;
       save.coins += r.coins; save.amber += r.amber;
       writeSave(); sfx.buy(); refresh();
-      api.toast(`+${r.coins} 🪙  +${r.amber} 🟠`, '#ffd740');
+      api.toast(`+${r.coins} coins, +${r.amber} amber`, '#ffd24a');
       api.closePanel();
     };
   }
@@ -106,13 +110,14 @@ export function createMenu(api) {
     screen = 'modes';
     const cards = MODES.map((m) => {
       const cl = Object.keys(DIFFICULTIES).filter((d) => save.clears[m.id + ':' + d]).map((d) => `<i style="background:${DIFFICULTIES[d].color}" title="Cleared on ${DIFFICULTIES[d].name}"></i>`).join('');
-      return `<button class="modeCard ${m.id === save.mode ? 'on' : ''}" data-mode="${m.id}"><span class="mi">${m.icon}</span><b>${m.name}</b>
-        <small>${m.goal}</small><span class="mTags">${m.mp === 'pvp' ? '<em>PvP + bots</em>' : '<em>Co-op</em>'}${m.clear ? `<em>🏁 ${m.clear}</em>` : ''}${save.best[m.id] ? `<em>Best ${save.best[m.id]}</em>` : ''}</span><span class="clears">${cl}</span></button>`;
+      return `<button class="modeCard ${m.id === save.mode ? 'on' : ''}" data-mode="${m.id}" style="--mc:${m.color}"><span class="mi">${icon(m.id)}</span><b>${m.name}</b>
+        <small>${m.goal}</small><span class="mTags">${m.mp === 'pvp' ? '<em class="pvp">PvP</em>' : '<em>Co-op</em>'}${m.clear ? `<em class="goal">${m.clear}</em>` : ''}${save.best[m.id] ? `<em>Best ${save.best[m.id]}</em>` : ''}</span><span class="clears">${cl}</span></button>`;
     }).join('');
-    const diffs = Object.entries(DIFFICULTIES).map(([k, d]) => `<button class="diffBtn ${k === save.diff ? 'on' : ''}" data-diff="${k}" style="--dc:${d.color}"><b>${d.name}</b><small>${d.desc}</small><small>Dinos ❤️×${d.hp} 💥×${d.dmg} · Rewards ×${d.reward} · first clear +${d.amber} 🟠</small></button>`).join('');
-    panel(`<h2>🎮 Game modes</h2><div class="modeGrid">${cards}</div>
+    const diffs = Object.entries(DIFFICULTIES).map(([k, d]) => `<button class="diffBtn ${k === save.diff ? 'on' : ''}" data-diff="${k}" style="--dc:${d.color}"><b>${d.name}</b><small>${d.desc}</small>
+      <span class="nums"><span>HP ×${d.hp}</span><span>Bite ×${d.dmg}</span><span>Loot ×${d.reward}</span></span></button>`).join('');
+    panel(`<h2>${icon('modes')}Game Modes</h2><div class="modeGrid">${cards}</div>
       <h3>Difficulty</h3><div class="diffRow">${diffs}</div>
-      <div class="startRow"><button class="btn big" id="goPlay">▶ Play ${modeById(save.mode).name}</button></div>`);
+      <div class="startRow"><button class="btn big" id="goPlay">Play ${modeById(save.mode).name}</button></div>`);
     const body = $('panelBody');
     body.querySelectorAll('[data-mode]').forEach((b) => (b.onclick = () => { save.mode = b.dataset.mode; writeSave(); openModes(); refresh(); }));
     body.querySelectorAll('[data-diff]').forEach((b) => (b.onclick = () => { save.diff = b.dataset.diff; writeSave(); openModes(); refresh(); }));
@@ -123,15 +128,15 @@ export function createMenu(api) {
   function openMP(err = '') {
     screen = 'mp';
     if (net.online) { renderLobby(lobbyView || api.lobbyState()); return; }
-    panel(`<h2>👥 Multiplayer</h2>
-      <p class="muted">Play with friends over the internet: one player creates a room and shares the 5-letter code. Up to 8 players. Co-op modes fight the dinos together; Dino Brawl and Gun Game are player vs player.</p>
+    panel(`<h2>${icon('mp')}Multiplayer</h2>
+      <p class="muted">Up to 8 players. One player hosts and shares a room code. Co-op modes take on the dinos together. Gun Game and Dino Brawl are every dino for themselves.</p>
       ${err ? `<div class="err">${esc(err)}</div>` : ''}
-      <label class="field">Your name <input id="mpName" maxlength="16" value="${esc(save.settings.name || '')}" placeholder="Player"></label>
+      <label class="field">Name <input id="mpName" maxlength="16" value="${esc(save.settings.name || '')}" placeholder="Player"></label>
       <div class="mpRow">
-        <div class="mpBox"><h3>Create a room</h3><p class="muted">You are the host: you pick the mode and start the match.</p><button class="btn big" id="mpHost">Create room</button></div>
-        <div class="mpBox"><h3>Join a room</h3><input id="mpCode" maxlength="5" placeholder="CODE" class="codeIn"><button class="btn big" id="mpJoin">Join</button></div>
+        <div class="mpBox"><h3>Host</h3><p>You pick the mode and start the match.</p><button class="btn big" id="mpHost">Create room</button></div>
+        <div class="mpBox"><h3>Join</h3><input id="mpCode" maxlength="5" placeholder="CODE" class="codeIn"><button class="btn big" id="mpJoin">Join</button></div>
       </div>
-      <p class="tiny">Multiplayer connects players directly (WebRTC) and uses the free public PeerJS server to find each other. Some networks, school firewalls and embedded previews block it; if it won't connect, play from the game's own website.</p>`);
+      <p class="tiny">Players connect directly to each other. Some school and office networks block that, and so do some embedded previews. If it won't connect, open the game from its own website.</p>`);
     const saveName = () => { save.settings.name = $('mpName').value.trim().slice(0, 16); writeSave(); };
     $('mpHost').onclick = async () => {
       saveName();
@@ -151,14 +156,14 @@ export function createMenu(api) {
     if (screen !== 'mp' || api.inGame()) return;
     const host = net.isHost;
     const m = modeById(st.mode), d = DIFFICULTIES[st.diff];
-    const players = st.players.map((p) => { const c = charById(p.char); return `<div class="lp"><b>${p.host ? '👑 ' : ''}${esc(p.name || 'Player')}</b><span style="color:${rc(c.rarity)}">${esc(c.name)}</span></div>`; }).join('') || '<p class="muted">Waiting for the host…</p>';
-    panel(`<h2>👥 Room <span class="code">${esc(net.code)}</span></h2>
-      <p class="muted">${host ? 'Share this code with your friends. Start when everyone is in.' : 'Waiting for the host to start the match.'}</p>
+    const players = st.players.map((p) => { const c = charById(p.char); return `<div class="lp"><b>${p.host ? icon('crown') : ''}${esc(p.name || 'Player')}</b><span style="color:${rc(c.rarity)}">${esc(c.name)}</span></div>`; }).join('') || '<p class="muted">Connecting to the host…</p>';
+    panel(`<h2>${icon('mp')}Room <span class="code">${esc(net.code)}</span></h2>
+      <p class="muted">${host ? 'Send this code to your friends, then start when everyone is in.' : 'Waiting for the host to start.'}</p>
       <div class="lobby">${players}</div>
-      ${host ? `<h3>Mode</h3><div class="chipRow">${MODES.filter((x) => x.id !== 'roam' || true).map((x) => `<button class="chip ${x.id === st.mode ? 'on' : ''}" data-lm="${x.id}">${x.icon} ${x.name}</button>`).join('')}</div>
+      ${host ? `<h3>Mode</h3><div class="chipRow">${MODES.map((x) => `<button class="chip ${x.id === st.mode ? 'on' : ''}" data-lm="${x.id}">${icon(x.id)}${x.name}</button>`).join('')}</div>
         <h3>Difficulty</h3><div class="chipRow">${Object.entries(DIFFICULTIES).map(([k, x]) => `<button class="chip ${k === st.diff ? 'on' : ''}" data-ld="${k}" style="color:${x.color}">${x.name}</button>`).join('')}</div>
-        <div class="startRow"><button class="btn big" id="lStart">▶ Start ${m.name} (${d.name})</button></div>`
-        : `<p>Next match: <b>${m.icon} ${m.name}</b> · <b style="color:${d.color}">${d.name}</b></p>`}
+        <div class="startRow"><button class="btn big" id="lStart">Start ${m.name}</button></div>`
+        : `<h3>Next match</h3><p class="statRow"><span>${icon(m.id)}${m.name}</span><span style="color:${d.color}">${d.name}</span></p>`}
       <button class="btn alt" id="lLeave">Leave room</button>`);
     const body = $('panelBody');
     body.querySelectorAll('[data-lm]').forEach((b) => (b.onclick = () => { st.mode = b.dataset.lm; pushLobby(st); }));
@@ -176,7 +181,7 @@ export function createMenu(api) {
     lobbyView = st;
     if (screen === 'mp' && !api.inGame()) renderLobby(st);
   }
-  function netError(msg) { if (!api.inGame()) openMP(msg); else api.toast('⚠️ ' + msg, '#ff8a65'); }
+  function netError(msg) { if (!api.inGame()) openMP(msg); else api.toast(msg, '#ff8a65'); }
 
   // ---------------------------------------------------------------- dinos (collection)
   function openDinos() {
@@ -185,31 +190,31 @@ export function createMenu(api) {
     const grid = CHARACTERS.map((c) => {
       const p = save.chars[c.id];
       return `<button class="cCard ${p ? '' : 'locked'} ${c.id === colPick ? 'on' : ''} ${c.id === save.char ? 'using' : ''}" data-c="${c.id}" style="--rc:${rc(c.rarity)}">
-        <b>${p ? esc(c.name) : '???'}</b><small>${c.rarity}${c.legend ? ' legend' : ''}</small>${p ? `<small>Lv ${p.level} · <span class="stars">${stars(p.stars)}</span></small>` : `<small>${esc(speciesOf(c.id).name)}</small>`}</button>`;
+        <b>${p ? esc(c.name) : '???'}</b><small>${c.rarity}${c.legend ? ' Legend' : ''}</small>${p ? `<small>Lv ${p.level} <span class="stars">${stars(p.stars)}</span></small>` : `<small>${icon('lock')} ${esc(speciesOf(c.id).name)}</small>`}</button>`;
     }).join('');
     const c = charById(colPick), p = save.chars[c.id];
     let detail;
     if (!p) {
-      detail = `<h3 style="color:${rc(c.rarity)}">Locked: ${c.rarity} ${c.legend ? 'legend' : 'dino'}</h3><p class="muted">A ${esc(speciesOf(c.id).name)}. Hatch it from a ${c.legend || RARITIES[c.rarity].order >= 6 ? 'Dino Egg or Legend Egg' : 'Dino Egg'}, or buy it in the Rift Shop.</p>`;
+      detail = `<h3 style="color:${rc(c.rarity)}">${icon('lock')} Locked</h3><p class="muted">${c.rarity} ${c.legend ? 'Legend' : esc(speciesOf(c.id).name)}</p><p>Hatch it from a ${c.legend || RARITIES[c.rarity].order >= 6 ? 'Dino Egg or Legend Egg' : 'Dino Egg'}, or buy it in the Rift Shop.</p>`;
     } else {
       const st = charStats(c, p), A = ABILITIES[c.ability];
       const skins = SKINS.filter((s) => s.char === c.id);
       const on = save.skinOn[c.id] || null;
-      const skinBtns = [`<button class="skin ${!on ? 'on' : ''}" data-skin="">${c.look ? SKIN_STYLES[c.look].name + ' (own look)' : 'Natural'}</button>`]
-        .concat(skins.map((s) => save.skins.includes(s.id) ? `<button class="skin ${on === s.id ? 'on' : ''}" data-skin="${s.id}" style="color:${rc(s.rarity)}">${SKIN_STYLES[s.style].name}</button>` : `<button class="skin locked" disabled style="color:${rc(s.rarity)}">🔒 ${SKIN_STYLES[s.style].name}</button>`)).join('');
+      const skinBtns = [`<button class="skin ${!on ? 'on' : ''}" data-skin="">${c.look ? SKIN_STYLES[c.look].name + ' (default)' : 'Natural'}</button>`]
+        .concat(skins.map((s) => save.skins.includes(s.id) ? `<button class="skin ${on === s.id ? 'on' : ''}" data-skin="${s.id}" style="color:${rc(s.rarity)}">${SKIN_STYLES[s.style].name}</button>` : `<button class="skin locked" disabled style="color:${rc(s.rarity)}">${icon('lock')}${SKIN_STYLES[s.style].name}</button>`)).join('');
       const cost = levelCost(p.level);
-      detail = `<h3 style="color:${rc(c.rarity)}">${esc(c.name)} <span class="stars">${stars(p.stars)}</span></h3>
-        <p class="muted">${esc(c.bio)} · ${c.rarity}${c.legend ? ' legend' : ''} · species: ${esc(speciesOf(c.id).name)}</p>
-        <div class="statRow"><span>❤️ ${st.hp} HP</span><span>💥 ×${st.dmg.toFixed(2)} damage</span><span>👟 ×${st.spd.toFixed(2)} speed</span></div>
-        <p>${A.icon} <b>${A.name}</b> (Q, ${A.cd}s): ${A.desc}</p>
-        <div class="lvl"><b>Level ${p.level}${p.level >= MAX_LEVEL ? ' (max)' : ''}</b><div class="xbar"><i style="width:${p.level >= MAX_LEVEL ? 100 : 100 * p.xp / xpToNext(p.level)}%"></i></div><small>${p.level >= MAX_LEVEL ? '' : `${p.xp}/${xpToNext(p.level)} XP from matches`}</small></div>
-        <div class="btnRow">${c.id === save.char ? '<button class="btn" disabled>✔ Playing as this dino</button>' : '<button class="btn" id="cUse">Play as this dino</button>'}
-        ${p.level < MAX_LEVEL ? `<button class="btn alt" id="cTrain" ${save.coins >= cost ? '' : 'disabled'}>Train +1 level · 🪙 ${cost.toLocaleString()}</button>` : ''}</div>
-        <p class="muted">Each level: +3% health, +2% damage. Each extra star (from duplicates): +8% health and damage.</p>
+      detail = `<h3 style="color:${rc(c.rarity)}">${esc(c.name)}</h3>
+        <p class="muted"><b>${c.rarity}${c.legend ? ' Legend' : ''}</b> &nbsp;<span class="stars">${stars(p.stars)}</span><br>${esc(c.bio)}</p>
+        <div class="statRow"><span>${icon('hp')}${st.hp} HP</span><span>${icon('dmg')}×${st.dmg.toFixed(2)}</span><span>${icon('spd')}×${st.spd.toFixed(2)}</span></div>
+        <div class="abil">${icon(c.ability)}<div><b>${A.name}</b><span>${A.desc} Press Q. ${A.cd}s cooldown.</span></div></div>
+        <div class="lvl"><b>Level ${p.level}${p.level >= MAX_LEVEL ? ' (max)' : ''}</b><div class="xbar"><i style="width:${p.level >= MAX_LEVEL ? 100 : 100 * p.xp / xpToNext(p.level)}%"></i></div><small>${p.level >= MAX_LEVEL ? '' : `${p.xp} / ${xpToNext(p.level)} XP`}</small></div>
+        <div class="btnRow">${c.id === save.char ? '<button class="btn" disabled>In use</button>' : '<button class="btn" id="cUse">Play as this dino</button>'}
+        ${p.level < MAX_LEVEL ? `<button class="btn alt" id="cTrain" ${save.coins >= cost ? '' : 'disabled'}>Train ${cur('coins', cost)}</button>` : ''}</div>
+        <p class="tiny">Each level adds 3% health and 2% damage. Each star from a duplicate adds 8% to both.</p>
         <h3>Skins</h3><div class="skinRow">${skinBtns}</div>
-        <p class="muted">Get skins from Skin Capsules in the Gacha or the Rift Shop.</p>`;
+        <p class="tiny">More skins come from Skin Capsules and the Rift Shop.</p>`;
     }
-    panel(`<h2>🦖 Dinos <small class="muted">${owned}/${CHARACTERS.length} collected</small></h2><div class="colWrap"><div class="cGrid">${grid}</div><div class="cDetail">${detail}</div></div>`, 'menuPanel side');
+    panel(`<h2>${icon('dinos')}Dinos <small>${owned} / ${CHARACTERS.length}</small></h2><div class="colWrap"><div class="cGrid">${grid}</div><div class="cDetail">${detail}</div></div>`, 'menuPanel side');
     const body = $('panelBody');
     body.querySelectorAll('[data-c]').forEach((b) => (b.onclick = () => {
       colPick = b.dataset.c;
@@ -221,7 +226,7 @@ export function createMenu(api) {
       const cost = levelCost(p.level);
       if (save.coins < cost) return;
       save.coins -= cost; p.level++; p.xp = 0; writeSave(); sfx.buy(); refresh();
-      api.toast(`${c.name} reached level ${p.level}!`, '#9bd36a');
+      api.toast(`${c.name} is now level ${p.level}`, '#93d36c');
       if (c.id === save.char) api.setCharacter(c.id);
       openDinos();
     };
@@ -236,20 +241,20 @@ export function createMenu(api) {
   // ---------------------------------------------------------------- gacha
   function openGacha(results = null) {
     screen = 'gacha';
-    const b = BANNERS[gachaTab], cur = CURRENCIES[b.cur];
-    const tabs = Object.entries(BANNERS).map(([k, x]) => `<button class="tab ${k === gachaTab ? 'on' : ''}" data-tab="${k}">${x.icon} ${x.name}</button>`).join('');
-    const rates = Object.entries(b.rates).map(([r, p]) => `<span style="color:${rc(r)}">${r} ${p}%</span>`).join(' · ');
+    const b = BANNERS[gachaTab], cur_ = CURRENCIES[b.cur];
+    const tabs = Object.entries(BANNERS).map(([k, x]) => `<button class="tab ${k === gachaTab ? 'on' : ''}" data-tab="${k}">${icon(x.icon)}${x.name}</button>`).join('');
+    const rates = Object.entries(b.rates).map(([r, p]) => `<span style="color:${rc(r)}">${r} ${p}%</span>`).join('');
     const pity = save.pity[gachaTab];
     const free = gachaTab === 'crate' && save.daily.crate !== dayKey();
-    panel(`<h2>🥚 Gacha</h2><div class="tabs">${tabs}</div>
-      <div class="banner b-${gachaTab}"><div class="bIcon">${b.icon}</div><div><h3>${b.name}</h3><p>${b.desc}</p><p class="tiny">${rates}</p>
-        <p class="tiny">Guaranteed ${b.pity.min} or better within ${b.pity.at} pulls (${b.pity.at - pity.n} to go) · ${b.soft.min}+ at least every ${b.soft.every}.</p></div></div>
+    panel(`<h2>${icon('gacha')}Gacha</h2><div class="tabs">${tabs}</div>
+      <div class="banner b-${gachaTab}"><div class="bIcon">${icon(b.icon)}</div><div><h3>${b.name}</h3><p>${b.desc}</p><div class="rates">${rates}</div>
+        <p class="pity">${b.pity.min} or better guaranteed within ${b.pity.at} pulls: <b>${b.pity.at - pity.n} to go</b>. Every ${b.soft.every}th pull is ${b.soft.min} or better.</p></div></div>
       <div class="pullRow">
-        ${free ? '<button class="btn big gold" id="gFree">🎁 Free daily pull</button>' : ''}
-        <button class="btn big" id="g1" ${save[b.cur] >= b.cost ? '' : 'disabled'}>Pull ×1 · ${cur.icon} ${b.cost.toLocaleString()}</button>
-        <button class="btn big" id="g10" ${save[b.cur] >= b.cost10 ? '' : 'disabled'}>Pull ×10 · ${cur.icon} ${b.cost10.toLocaleString()}</button>
+        ${free ? `<button class="btn big gold" id="gFree">${icon('gift')}Free pull</button>` : ''}
+        <button class="btn big" id="g1" ${save[b.cur] >= b.cost ? '' : 'disabled'}>Pull 1 ${cur(b.cur, b.cost)}</button>
+        <button class="btn big" id="g10" ${save[b.cur] >= b.cost10 ? '' : 'disabled'}>Pull 10 ${cur(b.cur, b.cost10)}</button>
       </div>
-      <p class="muted">You have ${cur.icon} ${Math.floor(save[b.cur]).toLocaleString()} ${cur.name}. ${cur.how}</p>
+      <p class="have">You have ${cur(b.cur, save[b.cur])}. ${cur_.how}</p>
       <div id="gResults">${results ? resultCards(results) : ''}</div>`, 'menuPanel');
     const body = $('panelBody');
     body.querySelectorAll('[data-tab]').forEach((t) => (t.onclick = () => { gachaTab = t.dataset.tab; openGacha(); }));
@@ -271,7 +276,7 @@ export function createMenu(api) {
   }
   function resultCards(list) {
     return `<div class="results">${list.map((o, i) => `<div class="rCard r${RARITIES[o.rarity].order}" style="--rc:${rc(o.rarity)};animation-delay:${i * 0.08}s">
-      <small>${o.kind === 'char' ? '🦖 Dino' : o.kind === 'gun' ? '🔫 Gun' : '🎨 Skin'}</small><b>${esc(itemName(o.kind, o.id))}</b><small>${o.rarity}</small><em>${o.note}</em></div>`).join('')}</div>`;
+      ${icon(KIND_ICON[o.kind])}<b>${esc(itemName(o.kind, o.id))}</b><small>${o.rarity}</small><em>${o.note}</em></div>`).join('')}</div>`;
   }
 
   // ---------------------------------------------------------------- armory (loadout)
@@ -286,14 +291,14 @@ export function createMenu(api) {
       const dps = Math.round(dmg * g.pellets * g.rpm / 60);
       return `<tr><td style="color:${rc(g.rarity)}"><b>${esc(g.name)}</b><br><small>${g.rarity} · ${g.cat}</small></td><td>Lv ${lv}/${MAX_GUN_LEVEL}</td>
         <td>${dmg}${g.pellets > 1 ? '×' + g.pellets : ''}</td><td>${g.rpm}</td><td>${g.mag}</td><td>${dps}</td><td>${g.range}m</td>
-        <td><button class="btn alt small" data-eq="${g.id}">${inSlot >= 0 ? 'In slot ' + (inSlot + 1) : 'Equip → ' + (armSlot + 1)}</button></td></tr>`;
+        <td><button class="btn alt small" data-eq="${g.id}">${inSlot >= 0 ? 'Slot ' + (inSlot + 1) : 'Equip to ' + (armSlot + 1)}</button></td></tr>`;
     }).join('');
-    panel(`<h2>🔫 Armory</h2>
-      <p class="muted">You own ${save.owned.length}/${GUNS.length} guns. Get more from Gun Crates in the Gacha (one free pull a day) or the Rift Shop. Duplicate guns level them up (+6% damage per level).</p>
-      <div class="slotPick">Loadout slot: ${[0, 1, 2, 3].map((i) => { const g = save.slots[i] && GUNS.find((x) => x.id === save.slots[i]); return `<button data-slot="${i}" class="${i === armSlot ? 'on' : ''}">${i + 1}: ${g ? `<span style="color:${rc(g.rarity)}">${esc(g.name)}</span>` : 'empty'}</button>`; }).join('')}
-        <button data-clear="1">Empty this slot</button></div>
+    panel(`<h2>${icon('armory')}Armory <small>${save.owned.length} / ${GUNS.length} guns</small></h2>
+      <p class="muted">Pick a slot, then equip a gun into it. New guns come from Gun Crates and the Rift Shop. A duplicate levels its gun up, +6% damage per level.</p>
+      <div class="slotPick"><span class="lbl">Slot</span>${[0, 1, 2, 3].map((i) => { const g = save.slots[i] && GUNS.find((x) => x.id === save.slots[i]); return `<button data-slot="${i}" class="${i === armSlot ? 'on' : ''}">${i + 1} &nbsp;${g ? `<span style="color:${rc(g.rarity)}">${esc(g.name)}</span>` : '<span class="muted">Empty</span>'}</button>`; }).join('')}
+        <button data-clear="1">Clear slot</button></div>
       <div class="filters">${cats.map((c) => `<button data-f="${c}" class="${c === armFilter ? 'on' : ''}">${c}</button>`).join('')}</div>
-      <table><thead><tr><th>Gun</th><th>Level</th><th>Dmg</th><th>RPM</th><th>Mag</th><th>DPS</th><th>Range</th><th></th></tr></thead><tbody>${rows || '<tr><td colspan="8">No guns of this type yet.</td></tr>'}</tbody></table>`);
+      <table><thead><tr><th>Gun</th><th>Level</th><th>Dmg</th><th>RPM</th><th>Mag</th><th>DPS</th><th>Range</th><th></th></tr></thead><tbody>${rows || '<tr><td colspan="8" class="muted">None of these yet.</td></tr>'}</tbody></table>`);
     const body = $('panelBody');
     body.querySelectorAll('[data-f]').forEach((b) => (b.onclick = () => { armFilter = b.dataset.f; openArmory(inGame); }));
     body.querySelectorAll('[data-slot]').forEach((b) => (b.onclick = () => { armSlot = +b.dataset.slot; openArmory(inGame); }));
@@ -314,16 +319,16 @@ export function createMenu(api) {
   // ---------------------------------------------------------------- Rift Shop
   function openShop() {
     screen = 'shop';
-    const tabs = [['gun', '🔫 Guns'], ['char', '🦖 Dinos'], ['skin', '🎨 Skins'], ['ex', '🔁 Exchange']].map(([k, n]) => `<button class="tab ${k === shopTab ? 'on' : ''}" data-tab="${k}">${n}</button>`).join('');
+    const tabs = [['gun', 'armory', 'Guns'], ['char', 'dinos', 'Dinos'], ['skin', 'palette', 'Skins'], ['ex', 'trade', 'Exchange']].map(([k, ic, n]) => `<button class="tab ${k === shopTab ? 'on' : ''}" data-tab="${k}">${icon(ic)}${n}</button>`).join('');
     let items = [];
     if (shopTab === 'gun') items = GUNS.filter((g) => !save.owned.includes(g.id)).map((g) => ({ kind: 'gun', id: g.id, name: g.name, rarity: g.rarity, sub: g.cat }));
     if (shopTab === 'char') items = CHARACTERS.filter((c) => !save.chars[c.id]).map((c) => ({ kind: 'char', id: c.id, name: c.name, rarity: c.rarity, sub: c.legend ? 'Legend' : 'Classic' }));
-    if (shopTab === 'skin') items = SKINS.filter((s) => !save.skins.includes(s.id)).map((s) => ({ kind: 'skin', id: s.id, name: s.name, rarity: s.rarity, sub: save.chars[s.char] ? 'for a dino you own' : 'dino not owned yet' }));
+    if (shopTab === 'skin') items = SKINS.filter((s) => !save.skins.includes(s.id)).map((s) => ({ kind: 'skin', id: s.id, name: s.name, rarity: s.rarity, sub: save.chars[s.char] ? 'You own this dino' : 'Dino not owned yet' }));
     items.sort((a, b) => RARITIES[a.rarity].order - RARITIES[b.rarity].order);
     const list = shopTab === 'ex'
-      ? `<div class="exch"><p>Trade <b>🌀 ${RIFT_EXCHANGE.rift} Rift Coins</b> for <b>🟠 ${RIFT_EXCHANGE.amber} Amber Coins</b>.</p><button class="btn big" id="sEx" ${save.rift >= RIFT_EXCHANGE.rift ? '' : 'disabled'}>Exchange</button></div>`
-      : `<div class="shopGrid">${items.map((it) => { const p = riftPrice(it.kind, it.id); return `<div class="sItem" style="--rc:${rc(it.rarity)}"><b>${esc(it.name)}</b><small>${it.rarity} · ${esc(it.sub)}</small><button class="btn small" data-buy="${it.kind}|${it.id}" ${save.rift >= p ? '' : 'disabled'}>🌀 ${p}</button></div>`; }).join('') || '<p>You own everything here!</p>'}</div>`;
-    panel(`<h2>🌀 Rift Shop</h2><p class="muted">Pick exactly what you want. Rift Coins come from duplicate gacha pulls. You have <b style="color:#b388ff">🌀 ${save.rift.toLocaleString()}</b>.</p><div class="tabs">${tabs}</div>${list}`);
+      ? `<div class="exch"><div>${cur('rift', RIFT_EXCHANGE.rift)} &nbsp;for&nbsp; ${cur('amber', RIFT_EXCHANGE.amber)}</div><button class="btn big" id="sEx" ${save.rift >= RIFT_EXCHANGE.rift ? '' : 'disabled'}>Trade</button></div>`
+      : `<div class="shopGrid">${items.map((it) => { const p = riftPrice(it.kind, it.id); return `<div class="sItem" style="--rc:${rc(it.rarity)}"><b>${esc(it.name)}</b><small>${it.rarity}, ${esc(it.sub)}</small><button class="btn small" data-buy="${it.kind}|${it.id}" ${save.rift >= p ? '' : 'disabled'}>${cur('rift', p)}</button></div>`; }).join('') || '<p class="muted">You own everything in this tab.</p>'}</div>`;
+    panel(`<h2>${icon('shop')}Rift Shop <small>${cur('rift', save.rift)}</small></h2><p class="muted">Buy exactly what you want. Duplicate gacha pulls turn into Rift Coins.</p><div class="tabs">${tabs}</div>${list}`);
     const body = $('panelBody');
     body.querySelectorAll('[data-tab]').forEach((t) => (t.onclick = () => { shopTab = t.dataset.tab; openShop(); }));
     body.querySelectorAll('[data-buy]').forEach((b) => (b.onclick = () => {
@@ -342,15 +347,15 @@ export function createMenu(api) {
   function openSettings() {
     screen = 'settings';
     const s = save.settings;
-    panel(`<h2>⚙️ Settings</h2>
-      <label class="field">Your name (multiplayer) <input id="sName" maxlength="16" value="${esc(s.name || '')}" placeholder="Player"></label>
-      <label class="field">Mouse / touch sensitivity <input id="sSens" type="range" min="0.3" max="2.5" step="0.1" value="${s.sens}"> <b id="sSensV">${(+s.sens).toFixed(1)}</b></label>
-      <div class="field">Graphics <div class="chipRow">${['auto', 'high', 'low'].map((q) => `<button class="chip ${s.quality === q ? 'on' : ''}" data-q="${q}">${q === 'auto' ? 'Automatic' : q === 'high' ? 'Always high' : 'Low (faster)'}</button>`).join('')}</div></div>
-      <div class="field">Sound <button class="chip ${api.isMuted() ? '' : 'on'}" id="sMute">${api.isMuted() ? '🔇 Off' : '🔊 On'}</button></div>
-      <h3>Your progress</h3>
-      <p class="muted">Dinos ${Object.keys(save.chars).length}/${CHARACTERS.length} · Guns ${save.owned.length}/${GUNS.length} · Skins ${save.skins.length}/${SKINS.length} · Kills ${save.kills} · Matches ${save.stats.matches} · Pulls ${save.stats.pulls}</p>
-      <p class="tiny">Your progress is saved in this browser.</p>
-      <h3>Credits</h3><p class="tiny">3D models: Quaternius (CC0), Remix 3D (CC0, via ir-engine-assets-basic), Polyfork (CC BY 4.0), and Sketchfab artists wojciechmiedziocha, hsejira, IagoMendez and Tomas Ibar (CC BY 4.0), all downloaded from GitHub. Sounds from GitHub (see CREDITS.md). Multiplayer: PeerJS (MIT).</p>`);
+    panel(`<h2>${icon('settings')}Settings</h2>
+      <label class="field">Name <input id="sName" maxlength="16" value="${esc(s.name || '')}" placeholder="Player"></label>
+      <label class="field">Sensitivity <input id="sSens" type="range" min="0.3" max="2.5" step="0.1" value="${s.sens}"> <b id="sSensV">${(+s.sens).toFixed(1)}</b></label>
+      <div class="field">Graphics <div class="chipRow">${['auto', 'high', 'low'].map((q) => `<button class="chip ${s.quality === q ? 'on' : ''}" data-q="${q}">${q === 'auto' ? 'Auto' : q === 'high' ? 'High' : 'Low'}</button>`).join('')}</div></div>
+      <div class="field">Sound <button class="chip ${api.isMuted() ? '' : 'on'}" id="sMute">${icon(api.isMuted() ? 'soundOff' : 'soundOn')}${api.isMuted() ? 'Off' : 'On'}</button></div>
+      <h3>Progress</h3>
+      <div class="statRow"><span>${icon('dinos')}${Object.keys(save.chars).length} / ${CHARACTERS.length}</span><span>${icon('armory')}${save.owned.length} / ${GUNS.length}</span><span>${icon('palette')}${save.skins.length} / ${SKINS.length}</span><span>${icon('kills')}${save.kills} kills</span><span>${icon('trophy')}${save.stats.matches} matches</span></div>
+      <p class="tiny">Saved in this browser.</p>
+      <h3>Credits</h3><p class="tiny">Dinos by Remix 3D, Quaternius, Polyfork and Sketchfab artists wojciechmiedziocha, hsejira, IagoMendez and Tomas Ibar. Guns, nature and camp by Quaternius and Kenney. Icons from game-icons.net (Lorc, Delapouite and others). Fonts: Luckiest Guy by Astigmatic, Barlow by Jeremy Tribby. Multiplayer: PeerJS. Full list in CREDITS.md.</p>`);
     $('sName').onchange = () => { s.name = $('sName').value.trim().slice(0, 16); writeSave(); };
     $('sSens').oninput = () => { s.sens = +$('sSens').value; $('sSensV').textContent = s.sens.toFixed(1); writeSave(); };
     $('panelBody').querySelectorAll('[data-q]').forEach((b) => (b.onclick = () => { api.setQuality(b.dataset.q); openSettings(); }));
@@ -361,15 +366,17 @@ export function createMenu(api) {
   function results(r) {
     show();
     screen = 'results';
-    const title = r.mode.id === 'roam' ? '⛺ Back at camp' : r.win || r.cleared ? '🏆 Victory!' : r.score || r.kills ? '🏁 Match over' : '💀 Game over';
-    const board = r.board ? `<h3>Scores</h3><div class="lobby">${Object.values(r.board).sort((a, b) => b.kills - a.kills || b.gg - a.gg).map((p) => `<div class="lp"><b>${esc(p.name)}</b><span>${r.mode.id === 'gungame' ? '🔫 ' + Math.min(12, p.gg + 1) + '/12 · ' : ''}${p.kills} kills · ${p.deaths} deaths</span></div>`).join('')}</div>` : '';
-    panel(`<h2>${title}</h2><p class="muted">${r.mode.icon} ${r.mode.name} · <span style="color:${r.diff.color}">${r.diff.name}</span> · ${esc(r.reason || '')}</p>
-      <div class="statRow big"><span>🎯 ${r.kills} kills</span><span>🦴 ${r.fossils} fossils</span>${r.score ? `<span>🏅 score ${r.score}</span>` : ''}</div>
-      <div class="rewards">${r.coins ? `<span>🪙 +${r.coins.toLocaleString()}</span>` : ''}${r.amber ? `<span>🟠 +${r.amber}</span>` : ''}<span>✨ +${r.xp} XP</span>${r.levelUps ? `<span>⬆️ +${r.levelUps} level${r.levelUps > 1 ? 's' : ''}</span>` : ''}</div>
-      ${r.firstClear ? `<div class="news">🏁 First clear on ${r.diff.name}! +${r.diff.amber} 🟠 Amber Coins</div>` : ''}
-      ${r.mode.id === 'roam' ? '<p class="muted">The fossils you carry stay with you for next time. Sell them to Sam at camp.</p>' : ''}
+    const won = r.win || r.cleared;
+    const title = r.mode.id === 'roam' ? 'Back at Camp' : won ? 'Victory' : r.score || r.kills ? 'Match Over' : 'Game Over';
+    const board = r.board ? `<h3>Scores</h3><div class="lobby">${Object.values(r.board).sort((a, b) => b.kills - a.kills || b.gg - a.gg).map((p) => `<div class="lp"><b>${esc(p.name)}</b><span>${r.mode.id === 'gungame' ? `Gun ${Math.min(12, p.gg + 1)}/12 &nbsp; ` : ''}${p.kills} kills &nbsp; ${p.deaths} deaths</span></div>`).join('')}</div>` : '';
+    panel(`<p class="resTitle ${won || r.mode.id === 'roam' ? 'win' : 'lose'}">${title}</p>
+      <p class="resSub"><span>${icon(r.mode.id)} ${r.mode.name}</span><span style="color:${r.diff.color}">${r.diff.name}</span><span>${esc(r.reason || '')}</span></p>
+      <div class="statRow big"><span>${icon('kills')}${r.kills} kills</span><span>${icon('fossil')}${r.fossils} fossils</span>${r.score ? `<span>${icon('trophy')}${r.score} points</span>` : ''}</div>
+      <div class="rewards">${r.coins ? `<span class="cur coins">${icon('coins')}+${r.coins.toLocaleString()}</span>` : ''}${r.amber ? `<span class="cur amber">${icon('amber')}+${r.amber}</span>` : ''}<span class="xp">${icon('xp')}+${r.xp} XP</span>${r.levelUps ? `<span class="lv">Level up${r.levelUps > 1 ? ' ×' + r.levelUps : ''}</span>` : ''}</div>
+      ${r.firstClear ? `<div class="news">First clear on ${r.diff.name}: +${r.diff.amber} amber</div>` : ''}
+      ${r.mode.id === 'roam' ? '<p class="muted">Fossils you carry stay with you. Sell them to Sam at camp.</p>' : ''}
       ${board}
-      <div class="btnRow"><button class="btn big" id="rAgain">${net.online ? 'Back to the room' : '↻ Play again'}</button><button class="btn alt big" id="rMenu">Main menu</button></div>`);
+      <div class="btnRow"><button class="btn big" id="rAgain">${net.online ? 'Back to room' : 'Play again'}</button><button class="btn alt big" id="rMenu">Main menu</button></div>`);
     $('rAgain').onclick = () => { if (net.online) { openMP(); return; } api.startGame(r.mode.id, Object.keys(DIFFICULTIES).find((k) => DIFFICULTIES[k] === r.diff)); };
     $('rMenu').onclick = () => { api.closePanel(); };
   }

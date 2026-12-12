@@ -20,7 +20,7 @@
 
 <!-- Loading -->
 <div id="loading" class="screen">
-  <h1>🦖 Shootasaurus</h1>
+  <h1>Shootasaurus</h1>
   <div class="bar"><div id="loadFill"></div></div>
   <p id="loadText">Loading models…</p>
 </div>
@@ -31,8 +31,8 @@
 <!-- HUD -->
 <div id="hud" class="hidden">
   <div id="topLeft">
-    <div class="stat gold">🪙 <span id="goldVal">0</span></div>
-    <div class="stat fossil">🦴 <span id="fossilVal">0</span> <small>carried</small></div>
+    <div class="stat gold"><i data-ico="coins"></i><span id="goldVal">0</span></div>
+    <div class="stat fossil"><i data-ico="fossil"></i><span id="fossilVal">0</span> <small>carried</small></div>
     <div class="hpwrap"><div id="hpFill"></div><span id="hpText">100</span></div>
   </div>
   <canvas id="minimap" width="180" height="180"></canvas>
@@ -62,20 +62,20 @@
   <div id="lookZone"></div>
   <div id="stick"><div id="knob"></div></div>
   <div id="tButtons">
-    <button id="tFire" aria-label="Shoot">🔫</button>
-    <button id="tAim" aria-label="Aim">🎯</button>
-    <button id="tJump" aria-label="Jump">⤒</button>
-    <button id="tReload" aria-label="Reload">R</button>
-    <button id="tAct" aria-label="Talk or shop">✋</button>
-    <button id="tGun" aria-label="Switch gun">⇄</button>
-    <button id="tJournal" aria-label="Journal">📖</button>
+    <button id="tFire" aria-label="Shoot" data-ico="dmg"></button>
+    <button id="tAim" aria-label="Aim" data-ico="scope"></button>
+    <button id="tJump" aria-label="Jump" data-ico="jump"></button>
+    <button id="tReload" aria-label="Reload" data-ico="reload"></button>
+    <button id="tAct" aria-label="Talk or shop" data-ico="hand"></button>
+    <button id="tGun" aria-label="Switch gun" data-ico="armory"></button>
+    <button id="tJournal" aria-label="Journal" data-ico="journal"></button>
     <button id="tAbility" aria-label="Ability">Q</button>
-    <button id="tPause" aria-label="Pause">⏸</button>
+    <button id="tPause" aria-label="Pause" data-ico="pause"></button>
   </div>
 </div>
 
 <div id="paused" class="screen hidden"><h2>Paused</h2><p>Click to keep playing</p><button id="quitBtn" class="big alt">Quit to menu</button></div>
-<div id="dead" class="screen hidden"><h2>🦖 You got eaten!</h2><p>Respawning…</p></div>
+<div id="dead" class="screen hidden"><h2>You got eaten</h2><p>Respawning…</p></div>
 
 <!-- Panels -->
 <div id="panel" class="hidden">

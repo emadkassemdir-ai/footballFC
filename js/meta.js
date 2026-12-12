@@ -15,19 +15,19 @@
 import { RARITIES, RARITY_LIST, GUNS, DINOS } from './data.js';
 
 export const CURRENCIES = {
-  coins: { name: 'Coins', icon: '🪙', color: '#ffd740', how: 'Sell fossils (5 coins each) and finish game modes.' },
-  amber: { name: 'Amber Coins', icon: '🟠', color: '#ffab40', how: 'Daily login, first clears, bosses, journal pages and hard difficulties.' },
-  rift: { name: 'Rift Coins', icon: '🌀', color: '#b388ff', how: 'Duplicate pulls turn into Rift Coins. Spend them in the Rift Shop.' },
+  coins: { name: 'Coins', icon: 'coins', color: '#ffd24a', how: 'Earned by selling fossils (5 each) and finishing modes.' },
+  amber: { name: 'Amber', icon: 'amber', color: '#ffa33a', how: 'Earned from daily rewards, first clears, bosses and journal pages.' },
+  rift: { name: 'Rift Coins', icon: 'rift', color: '#b98dff', how: 'Earned from duplicate pulls. Spend them in the Rift Shop.' },
 };
 
 // ---------------------------------------------------------------------------
 // Difficulties
 // ---------------------------------------------------------------------------
 export const DIFFICULTIES = {
-  easy:       { name: 'Easy',       color: '#9bd36a', hp: 0.6, dmg: 0.5, aggro: 0.8,  reward: 0.75, extra: 0, regen: true,  amber: 10, desc: 'Dinos are weaker and slower to notice you.' },
-  medium:     { name: 'Medium',     color: '#4fc3f7', hp: 1,   dmg: 1,   aggro: 1,    reward: 1,    extra: 0, regen: true,  amber: 20, desc: 'The valley as it was meant to be.' },
-  hard:       { name: 'Hard',       color: '#ff8a65', hp: 1.5, dmg: 1.5, aggro: 1.25, reward: 1.5,  extra: 4, regen: true,  amber: 40, desc: 'Tougher dinos, and more of them. +50% rewards.' },
-  impossible: { name: 'Impossible', color: '#ff4f6d', hp: 2.5, dmg: 3,   aggro: 1.6,  reward: 2.5,  extra: 8, regen: false, amber: 80, desc: 'No health regeneration outside camp. ×2.5 rewards.' },
+  easy:       { name: 'Easy',       color: '#9bd36a', hp: 0.6, dmg: 0.5, aggro: 0.8,  reward: 0.75, extra: 0, regen: true,  amber: 10, desc: 'Weaker dinos that are slow to notice you.' },
+  medium:     { name: 'Medium',     color: '#4fc3f7', hp: 1,   dmg: 1,   aggro: 1,    reward: 1,    extra: 0, regen: true,  amber: 20, desc: 'The valley as it was meant to be played.' },
+  hard:       { name: 'Hard',       color: '#ff8a65', hp: 1.5, dmg: 1.5, aggro: 1.25, reward: 1.5,  extra: 4, regen: true,  amber: 40, desc: 'Tougher dinos, and more of them.' },
+  impossible: { name: 'Impossible', color: '#ff4f6d', hp: 2.5, dmg: 3,   aggro: 1.6,  reward: 2.5,  extra: 8, regen: false, amber: 80, desc: 'No healing outside camp. Good luck.' },
 };
 
 // ---------------------------------------------------------------------------
@@ -35,16 +35,16 @@ export const DIFFICULTIES = {
 // ---------------------------------------------------------------------------
 // mp: 'coop' (play together against the dinos) or 'pvp' (players fight each other).
 export const MODES = [
-  { id: 'roam', name: 'Free Roam', icon: '🌋', mp: 'coop', goal: 'Explore Ember Valley, hunt dinos and sell fossils at camp. Find the journal pages.', clear: null },
-  { id: 'survival', name: 'Survival', icon: '🔥', mp: 'coop', goal: 'Waves of hunters close in. Survive 10 waves to clear it, then keep going.', clear: 'Reach wave 10' },
-  { id: 'rush', name: 'Fossil Rush', icon: '🦴', mp: 'coop', goal: 'Five minutes. Grab as many fossils as you can. They are sold for you at the end.', clear: 'Collect 80 fossils' },
-  { id: 'boss', name: 'Boss Rush', icon: '👑', mp: 'coop', goal: 'Five boss dinos, one after another, ending with the Alpha Rex.', clear: 'Beat all 5 bosses' },
-  { id: 'defend', name: 'Defend the Engine', icon: '⚙️', mp: 'coop', goal: 'Dinos want to smash the Rift Engine at camp. Keep it running for 8 waves.', clear: 'Survive 8 waves' },
-  { id: 'night', name: 'Night Terror', icon: '🌙', mp: 'coop', goal: 'Endless night. Only predators come out. Stay alive for 4 minutes.', clear: 'Survive 4:00' },
-  { id: 'safari', name: 'Sniper Safari', icon: '🎯', mp: 'coop', goal: 'Snipers only. Skittish dinos far away. Head shots count double.', clear: 'Score 12 points' },
-  { id: 'gungame', name: 'Gun Game', icon: '🔫', mp: 'pvp', goal: 'Every 2 kills your gun changes. First to get through all 12 guns wins. Bots join in.', clear: 'Finish the 12 guns first' },
-  { id: 'glass', name: 'Glass Cannon', icon: '💎', mp: 'coop', goal: 'You deal triple damage, but one bite and you are out.', clear: 'Get 20 kills' },
-  { id: 'brawl', name: 'Dino Brawl', icon: '🥊', mp: 'pvp', goal: 'Player vs player. First to 15 kills wins. Bots fill the empty spots.', clear: 'Win the brawl' },
+  { id: 'roam', name: 'Free Roam', icon: 'roam', color: '#ff7a3d', mp: 'coop', goal: 'The whole valley. Hunt, sell fossils at camp, find the lost journal.', clear: null },
+  { id: 'survival', name: 'Survival', icon: 'survival', color: '#ff5a46', mp: 'coop', goal: 'Hunters come in waves, each one bigger than the last.', clear: 'Reach wave 10' },
+  { id: 'rush', name: 'Fossil Rush', icon: 'rush', color: '#e9cf8f', mp: 'coop', goal: 'Five minutes to grab every fossil you can carry.', clear: '80 fossils' },
+  { id: 'boss', name: 'Boss Rush', icon: 'boss', color: '#ffd24a', mp: 'coop', goal: 'Five bosses back to back. The Alpha Rex is waiting at the end.', clear: 'Beat 5 bosses' },
+  { id: 'defend', name: 'Defend the Engine', icon: 'defend', color: '#ffa33a', mp: 'coop', goal: 'The dinos want the Rift Engine in pieces. Keep it running.', clear: 'Survive 8 waves' },
+  { id: 'night', name: 'Night Terror', icon: 'night', color: '#8fa8ff', mp: 'coop', goal: 'No sun, only predators. Last until morning.', clear: 'Survive 4:00' },
+  { id: 'safari', name: 'Sniper Safari', icon: 'safari', color: '#93d36c', mp: 'coop', goal: 'Snipers only, and the dinos spook easily. Head shots score double.', clear: '12 points' },
+  { id: 'gungame', name: 'Gun Game', icon: 'gungame', color: '#63c7e6', mp: 'pvp', goal: 'Two kills and your gun changes. First through all 12 wins.', clear: 'Finish first' },
+  { id: 'glass', name: 'Glass Cannon', icon: 'glass', color: '#a9ecff', mp: 'coop', goal: 'Triple damage. One bite and you are done.', clear: '20 kills' },
+  { id: 'brawl', name: 'Dino Brawl', icon: 'brawl', color: '#ff6aa8', mp: 'pvp', goal: 'Every dino for itself. First to 15 kills wins.', clear: '15 kills' },
 ];
 export const modeById = (id) => MODES.find((m) => m.id === id) || MODES[0];
 // Guns used in Gun Game, in order (2 kills each).
@@ -54,18 +54,18 @@ export const GUNGAME_LADDER = ['g8', 'g4', 'g10', 'g13', 'g17', 'g18', 'g22', 'g
 // Abilities (Q)
 // ---------------------------------------------------------------------------
 export const ABILITIES = {
-  dash:   { name: 'Rift Dash', icon: '💨', cd: 6, desc: 'Dash forward at high speed.' },
-  charge: { name: 'Horn Charge', icon: '🐂', cd: 9, desc: 'Charge forward and smash dinos in your path.' },
-  roar:   { name: 'Terror Roar', icon: '📢', cd: 14, desc: 'Stun dinos around you for 3 seconds.' },
-  stomp:  { name: 'Quake Stomp', icon: '💥', cd: 10, desc: 'Damage every dino close to you.' },
-  shield: { name: 'Bone Shield', icon: '🛡️', cd: 16, desc: 'Take 70% less damage for 5 seconds.' },
-  spit:   { name: 'Venom Spit', icon: '🧪', cd: 7, desc: 'Spit venom where you aim. It splashes.' },
-  heal:   { name: 'Herd Call', icon: '💚', cd: 20, desc: 'Heal half your health, and friends near you.' },
-  camo:   { name: 'Camouflage', icon: '🌿', cd: 18, desc: 'Hunters lose track of you for 6 seconds.' },
-  magnet: { name: 'Fossil Sense', icon: '🧲', cd: 15, desc: 'Pull in fossils from far away for 10 seconds.' },
-  fly:    { name: 'Take Flight', icon: '🪽', cd: 12, desc: 'Launch into the air and glide.' },
-  meteor: { name: 'Amber Meteor', icon: '☄️', cd: 18, desc: 'Call down a meteor where you aim.' },
-  frenzy: { name: 'Frenzy', icon: '⚡', cd: 15, desc: 'Shoot 50% faster and run faster for 6 seconds.' },
+  dash:   { name: 'Rift Dash', icon: 'dash', cd: 6, desc: 'Dash forward at high speed.' },
+  charge: { name: 'Horn Charge', icon: 'charge', cd: 9, desc: 'Charge forward and smash dinos in your path.' },
+  roar:   { name: 'Terror Roar', icon: 'roar', cd: 14, desc: 'Stun dinos around you for 3 seconds.' },
+  stomp:  { name: 'Quake Stomp', icon: 'stomp', cd: 10, desc: 'Damage every dino close to you.' },
+  shield: { name: 'Bone Shield', icon: 'shield', cd: 16, desc: 'Take 70% less damage for 5 seconds.' },
+  spit:   { name: 'Venom Spit', icon: 'spit', cd: 7, desc: 'Spit venom where you aim. It splashes.' },
+  heal:   { name: 'Herd Call', icon: 'heal', cd: 20, desc: 'Heal half your health, and friends near you.' },
+  camo:   { name: 'Camouflage', icon: 'camo', cd: 18, desc: 'Hunters lose track of you for 6 seconds.' },
+  magnet: { name: 'Fossil Sense', icon: 'magnet', cd: 15, desc: 'Pull in fossils from far away for 10 seconds.' },
+  fly:    { name: 'Take Flight', icon: 'fly', cd: 12, desc: 'Launch into the air and glide.' },
+  meteor: { name: 'Amber Meteor', icon: 'meteor', cd: 18, desc: 'Call down a meteor where you aim.' },
+  frenzy: { name: 'Frenzy', icon: 'frenzy', cd: 15, desc: 'Shoot 50% faster and run faster for 6 seconds.' },
 };
 
 // ---------------------------------------------------------------------------
@@ -109,7 +109,7 @@ export const CHARACTERS = [
   C('c_rex', 'Tyrannosaurus rex', 'Trex', 'Epic', 'roar', 1.3, 1.15, 1, 'The king. Its roar freezes everything nearby.'),
   C('c_para', 'Parasaurolophus', 'Parasaurolophus', 'Mythic', 'heal', 1.1, 1, 1.05, 'Its crest calls the herd together.'),
   C('c_troodon', 'Troodon', 'Troodon', 'Mythic', 'camo', 0.9, 1.15, 1.15, 'Big brain, big eyes, never seen coming.'),
-  C('c_raptor', 'Velociraptor', 'Velociraptor', 'Legendary', 'dash', 1, 1.1, 1.15, 'Clever girl. Fast, too.'),
+  C('c_raptor', 'Velociraptor', 'Velociraptor', 'Legendary', 'dash', 1, 1.1, 1.15, 'Hunts in packs. Thinks in plans.'),
   C('c_anky', 'Ankylosaurus', 'Ankylosaurus', 'Legendary', 'shield', 1.6, 1, 0.9, 'A walking tank with a club for a tail.'),
   C('c_dilo', 'Dilophosaurus', 'Dilophosaurus', 'Exotic', 'spit', 1.15, 1.2, 1.05, 'Twin crests and a nasty surprise.'),
   C('c_spino', 'Spinosaurus', 'Spinosaurus', 'Exotic', 'roar', 1.45, 1.2, 1, 'The river giant with a sail on its back.'),
@@ -173,29 +173,29 @@ export const RIFT_FROM_DUPE = { Common: 2, Uncommon: 4, Rare: 8, Epic: 15, Mythi
 // ---------------------------------------------------------------------------
 export const BANNERS = {
   egg: {
-    name: 'Dino Egg', icon: '🥚', kind: 'char', cur: 'coins', cost: 300, cost10: 2700,
-    desc: 'Hatch any of the 28 dinos. Duplicates add stars.',
+    name: 'Dino Egg', icon: 'gacha', kind: 'char', cur: 'coins', cost: 300, cost10: 2700,
+    desc: 'Any of the 28 dinos can hatch. Duplicates add a star.',
     rates: { Common: 30, Uncommon: 25, Rare: 18, Epic: 12, Mythic: 7, Legendary: 5, Exotic: 2.3, Primeval: 0.7 },
     pity: { at: 50, min: 'Legendary' }, soft: { every: 10, min: 'Epic' },
     pool: () => CHARACTERS.map((c) => c.id),
   },
   legend: {
-    name: 'Legend Egg', icon: '🌟', kind: 'char', cur: 'amber', cost: 50, cost10: 450,
-    desc: 'Only the 12 legends and the rarest classics.',
+    name: 'Legend Egg', icon: 'legend', kind: 'char', cur: 'amber', cost: 50, cost10: 450,
+    desc: 'Only legends and the rarest classics are inside.',
     rates: { Rare: 35, Epic: 28, Mythic: 18, Legendary: 12, Exotic: 5, Primeval: 2 },
     pity: { at: 40, min: 'Exotic' }, soft: { every: 10, min: 'Mythic' },
     pool: () => CHARACTERS.filter((c) => c.legend || RARITIES[c.rarity].order >= 6).map((c) => c.id),
   },
   crate: {
-    name: 'Gun Crate', icon: '📦', kind: 'gun', cur: 'coins', cost: 150, cost10: 1350,
-    desc: 'All 60 guns. Duplicates level your gun up. One free pull every day.',
+    name: 'Gun Crate', icon: 'crate', kind: 'gun', cur: 'coins', cost: 150, cost10: 1350,
+    desc: 'All 60 guns. Duplicates level a gun up. One free pull a day.',
     rates: { Common: 36, Uncommon: 26, Rare: 17, Epic: 10, Mythic: 5.5, Legendary: 3.5, Exotic: 1.5, Primeval: 0.5 },
     pity: { at: 60, min: 'Legendary' }, soft: { every: 10, min: 'Epic' },
     pool: () => GUNS.map((g) => g.id),
   },
   skin: {
-    name: 'Skin Capsule', icon: '🎨', kind: 'skin', cur: 'amber', cost: 30, cost10: 270,
-    desc: '84 special skins, three for every dino.',
+    name: 'Skin Capsule', icon: 'palette', kind: 'skin', cur: 'amber', cost: 30, cost10: 270,
+    desc: '84 skins, three for every dino.',
     rates: { Epic: 55, Legendary: 30, Exotic: 12, Primeval: 3 },
     pity: { at: 30, min: 'Exotic' }, soft: { every: 10, min: 'Legendary' },
     pool: () => SKINS.map((s) => s.id),
@@ -237,18 +237,18 @@ export function grantItem(save, item) {
   if (item.kind === 'char') {
     const p = save.chars[item.id];
     if (!p) { save.chars[item.id] = { level: 1, xp: 0, stars: 1 }; return { isNew: true, note: 'New dino!' }; }
-    if (p.stars < MAX_STARS) { p.stars++; return { isNew: false, note: `★ ${p.stars} stars` }; }
-    save.rift += RIFT_FROM_DUPE[r]; return { isNew: false, note: `+${RIFT_FROM_DUPE[r]} 🌀`, rift: RIFT_FROM_DUPE[r] };
+    if (p.stars < MAX_STARS) { p.stars++; return { isNew: false, note: `${p.stars} stars` }; }
+    save.rift += RIFT_FROM_DUPE[r]; return { isNew: false, note: `+${RIFT_FROM_DUPE[r]} rift`, rift: RIFT_FROM_DUPE[r] };
   }
   if (item.kind === 'gun') {
     if (!save.owned.includes(item.id)) { save.owned.push(item.id); save.gunLv[item.id] = 1; return { isNew: true, note: 'New gun!' }; }
     const lv = save.gunLv[item.id] || 1;
     if (lv < MAX_GUN_LEVEL) { save.gunLv[item.id] = lv + 1; return { isNew: false, note: `Gun level ${lv + 1}` }; }
-    save.rift += RIFT_FROM_DUPE[r]; return { isNew: false, note: `+${RIFT_FROM_DUPE[r]} 🌀`, rift: RIFT_FROM_DUPE[r] };
+    save.rift += RIFT_FROM_DUPE[r]; return { isNew: false, note: `+${RIFT_FROM_DUPE[r]} rift`, rift: RIFT_FROM_DUPE[r] };
   }
   if (!save.skins.includes(item.id)) { save.skins.push(item.id); return { isNew: true, note: 'New skin!' }; }
   const v = RIFT_FROM_DUPE[r] * 2;
-  save.rift += v; return { isNew: false, note: `+${v} 🌀`, rift: v };
+  save.rift += v; return { isNew: false, note: `+${v} rift`, rift: v };
 }
 
 // Rift Shop prices (in Rift Coins)
