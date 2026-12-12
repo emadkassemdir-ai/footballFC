@@ -53,7 +53,7 @@ const CODE = {
   'css/style.css': '26b503a95c931f6ba6e8985ec27e8a9e',
   'js/data.js': '18f0134002576e80d513a0ba3ea9ceb0',
   'js/icons.js': '4d34c53354731045b0d32bf15750acb0',
-  'js/main.js': 'cc3d4d854de0cda98b1024fbef37537b',
+  'js/main.js': '0597315d0e165e1487d0b20c61bc5107',
   'js/menu.js': '27cacea9e0339512cf72bac10c9947dc',
   'js/meta.js': 'd3e2b0cbbdd1ed8bc8ddd49c325384a2',
   'js/net.js': 'fcec4012d7549953858937dfe978786a',
