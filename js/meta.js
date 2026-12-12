@@ -12,7 +12,7 @@
 // Meta game: coins, characters, skins, gacha banners, levels, difficulties and modes.
 // Everything is earned by playing. There is nothing to buy with real money.
 // ---------------------------------------------------------------------------
-import { RARITIES, RARITY_LIST, GUNS, DINOS } from './data.js';
+import { RARITIES, RARITY_LIST, GUNS, DINOS } from './data.js?v=6b1d4591';
 
 export const CURRENCIES = {
   coins: { name: 'Coins', icon: 'coins', color: '#ffd24a', how: 'Earned by selling fossils (5 each) and finishing modes.' },

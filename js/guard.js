@@ -53,9 +53,9 @@ const CODE = {
   'css/style.css': '26b503a95c931f6ba6e8985ec27e8a9e',
   'js/data.js': '18f0134002576e80d513a0ba3ea9ceb0',
   'js/icons.js': '4d34c53354731045b0d32bf15750acb0',
-  'js/main.js': '0597315d0e165e1487d0b20c61bc5107',
-  'js/menu.js': '27cacea9e0339512cf72bac10c9947dc',
-  'js/meta.js': 'd3e2b0cbbdd1ed8bc8ddd49c325384a2',
+  'js/main.js': '763f88c78f2db474664e3a63d4a19f5c',
+  'js/menu.js': 'a950bf7449627e146d96651896cbc9f8',
+  'js/meta.js': '40d73d2a6c1acb4b3b56c5edbe6067ff',
   'js/net.js': 'fcec4012d7549953858937dfe978786a',
   'js/skins.js': 'c0034f4e1650cff2ba884b2dec96c3a2',
 };
